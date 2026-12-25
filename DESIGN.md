@@ -231,7 +231,7 @@ One movement in the product: at Confirm the booking slides from the chat's side 
 
 **Remaining screens, in `design/looks/salon.html`, agreed 2026-12-23:**
 
-- **Page's top line.** Name of the sample, "Sample project with made-up data", then Demo, Test report, How it works and light or dark. On a phone these four sit in a menu.
+- **Page's top line.** Name of the sample, "Sample project with made-up data", then Demo, Test report, How it works, Case study and light or dark. On a phone these five sit in a menu. Case study is a link to this sample's page on its maker's site and looks like the three beside it; it opens in the same tab, and Back returns to the same bookings.
 - **Answer.** One or two sentences in the customer's language, then the salon's own words in a `field` box with the page's name. When the pages don't say, that is said, with "Talk to a person" as the only button.
 - **More times.** Four days in one row of buttons, the weekday over the date, then the nearest times in the stylists' colours. On WhatsApp the rows open from one button, "See times", because Meta puts list rows behind a button (interactive list messages, read 2026-12-23).
 - **Move.** The old and the new time side by side, "Now" and "New", then Confirm. Cancel shows the appointment and "Yes, cancel" beside "Keep it".
@@ -242,7 +242,7 @@ One movement in the product: at Confirm the booking slides from the chat's side 
 - **Open card.** Times, a card and its Confirm keep working while staff are asked, take over or send a reminder. Staff changing that same booking closes it.
 - **Diary's top line.** What day it is now, then the line over the diary; "Send reminders now" beside the date. A color waiting for its patch test says "Needs patch test result".
 - **Activity.** One line per step, newest first: time, who, what, which chat.
-- **Test report, How it works.** The same two halves as the demo: the main point on the deep red, the details on white. No tick, colour or bar marks a result; the figures do. Before a test has run it says "Not run yet", never a zero. Each miss is the customer's own words in bold, their meaning in `soft`, then what should have happened and why it did not; every line starts at the left, Arabic too.
+- **Test report, How it works.** The same two halves as the demo: the main point on the deep red, the details on white. No tick, colour or bar marks a result; the figures do. Before a test has run it says "Not run yet", never a zero. Each miss is the customer's own words in bold, their meaning in `soft`, then what should have happened and why it did not; every line starts at the left, Arabic too. Score tables keep 16 px or more between the words of two columns, and a score never breaks onto a second line; with very large text on a phone the row names split instead.
 - **Waiting, failed, paused.** An icon and one sentence; a failed message has "Try again" under it, and the paused line says in how many hours typing is back and sits over the message box while the buttons keep working.
 
 ## Do's and Don'ts

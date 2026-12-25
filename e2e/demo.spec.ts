@@ -154,6 +154,25 @@ test("light and dark, the two pages, and back", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Test report" })).toBeVisible();
 });
 
+test("the case study is one press away on every page, and Back returns to the same bookings", async ({ page }) => {
+  const url = "https://hariharanmohan.com/samples/booking-assistant/";
+  await page.route(`${url}**`, (route) => route.fulfill({ contentType: "text/html", body: "<h1>Case study</h1>" }));
+  await demo(page);
+  const desk = await page.evaluate(() => JSON.stringify(localStorage));
+  const link = page.getByRole("navigation", { name: "Pages" }).getByRole("link", { name: "Case study" });
+  for (const at of ["/", "/#report", "/#how"]) {
+    await page.goto(at);
+    if (narrow(page)) await page.locator("summary[aria-label=Menu]").click();
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute("href", url);
+  }
+  await link.click();
+  await expect(page).toHaveURL(url);
+  await page.goBack();
+  await expect(page.getByRole("heading", { name: "How it works" })).toBeVisible();
+  expect(await page.evaluate(() => JSON.stringify(localStorage))).toBe(desk);
+});
+
 test("a message that didn't go stays, with Try again", async ({ page }) => {
   await demo(page);
   await page.route("**/api/chat", (route) => (route.request().method() === "POST" ? route.abort() : route.continue()));

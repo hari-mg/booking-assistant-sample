@@ -7,6 +7,7 @@ import { createPhone } from "./phone.js";
 import { createStaff } from "./staff.js";
 import { clock, local, longDay, money, shortDay } from "./words.js";
 
+const CASE_STUDY = "https://hariharanmohan.com/samples/booking-assistant/"; // about this sample, on its maker's site
 const root = document.getElementById("app");
 const narrow = matchMedia("(max-width: 56.25em)"), darker = matchMedia("(prefers-color-scheme: dark)");
 const ui = { page: "demo", side: "customer", channel: "web", open: true, free: null, menu: false, news: false };
@@ -52,7 +53,7 @@ async function changed() {
 function strip() {
   const pages = [["demo", "Demo"], ["report", "Test report"], ["how", "How it works"]];
   return html`<header class="strip"><h1>Booking assistant<span class="lg"> that hands over to your staff</span></h1><p class="sample">Sample project with <span class="nb">made-up</span> data, ready for WhatsApp</p>
-    <details class="menu"${ui.menu || !narrow.matches ? html` open` : ""}><summary aria-label="Menu">${icon("menu")}</summary><nav aria-label="Pages">${pages.map(([k, n]) => html`<button data-a="page" data-v="${k}"${ui.page === k ? html` aria-current="page"` : ""}>${n}</button>`)}<button class="th" data-a="theme" aria-label="Switch to ${dark() ? "light" : "dark"} colors">${icon(dark() ? "sun" : "moon")}<span class="sm">${dark() ? "Light" : "Dark"} colors</span></button>${ui.page === "demo" ? html`<button class="re" data-a="again">${icon("reset")}Start again</button>` : ""}</nav></details></header>`;
+    <details class="menu"${ui.menu || !narrow.matches ? html` open` : ""}><summary aria-label="Menu">${icon("menu")}</summary><nav aria-label="Pages">${pages.map(([k, n]) => html`<button data-a="page" data-v="${k}"${ui.page === k ? html` aria-current="page"` : ""}>${n}</button>`)}<a href="${CASE_STUDY}">Case study</a><button class="th" data-a="theme" aria-label="Switch to ${dark() ? "light" : "dark"} colors">${icon(dark() ? "sun" : "moon")}<span class="sm">${dark() ? "Light" : "Dark"} colors</span></button>${ui.page === "demo" ? html`<button class="re" data-a="again">${icon("reset")}Start again</button>` : ""}</nav></details></header>`;
 }
 
 /** The salon's own page, with a free time per stylist. */

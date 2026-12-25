@@ -41,7 +41,7 @@ svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .bar h2{font-size:var(--fs-title);margin-inline-end:auto;white-space:nowrap}
 .chan,.views{display:flex;gap:4px}
 .chan button,.views button{border-radius:var(--r-control)}
-.chan button,.menu button{font-weight:600}
+.chan button,.menu :is(button,a){font-weight:600}
 .views button{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
 /* the one you are on: filled, everywhere but the page names in the top line */
 :is(.chan,.views) [aria-pressed=true],.chats [aria-current]{background:var(--c-ink);color:var(--c-ground)}
@@ -182,7 +182,8 @@ select option{background:Canvas;color:CanvasText}
 .strip .sample{margin-inline-end:auto}
 .menu summary{display:none}
 .menu nav{display:flex;gap:4px}
-.menu button{border-radius:var(--r-control);white-space:nowrap}
+.menu :is(button,a){border-radius:var(--r-control);white-space:nowrap}
+.menu a{display:flex;align-items:center;min-height:44px;padding:0 14px;color:inherit;line-height:normal;text-decoration:none;touch-action:manipulation}
 .menu [aria-current]{outline:2px solid var(--c-ink);outline-offset:-2px}
 .menu [aria-current]:focus-visible{outline:3px solid var(--c-focus);outline-offset:2px}
 .menu .re{display:none}
@@ -272,7 +273,9 @@ button.ap>span{overflow:hidden;max-height:100%}
 table{border-collapse:collapse;width:100%}
 th,td{padding:9px 0;border-bottom:1px solid var(--c-line);text-align:start;font-weight:400}
 thead th{font-weight:700;vertical-align:bottom}
-td,thead th+th{text-align:end;width:24%}
+td,thead th+th{text-align:end;width:24%;padding-inline-start:16px}
+td{white-space:nowrap}
+@media (max-width:19em){tr>th:first-child{hyphens:auto;overflow-wrap:anywhere}}
 .lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(5,auto);gap:4px 8px}
 .lanes>div,.lanes ol{display:grid;grid-row:1/-1;grid-template-rows:subgrid}
 .lanes ol{grid-row:2/-1;list-style-position:inside}
@@ -388,13 +391,13 @@ button:disabled{cursor:default}
 .ap b{overflow-wrap:anywhere}
 /* every control answers the mouse, and a press more than a hover */
 @media (hover:hover){.plain:hover,.person:hover,.x:hover,.again:hover,.chan button:hover,.views button:hover,.sides button:hover,.chats button:hover,.days button:hover,select:hover{background:var(--c-line)}
-.strip button:hover,.menu summary:hover{background:var(--c-line)}
+.strip button:hover,.menu a:hover,.menu summary:hover{background:var(--c-line)}
 .demo:hover,.link:hover{text-decoration-thickness:2px}
 .go:hover:not(:disabled),.launch:hover,.say button:hover:not(:disabled){opacity:0.85}
 /* a ring, not a fade: the words on a pale block keep their contrast */
 :is(button.blk,.team button,.wb button,button.ap):hover:not(:focus-visible,:disabled){outline:2px solid;outline-offset:-2px}
 button.ap:hover:not(:focus-visible){outline-offset:0}}
-.plain:active,.person:active,.x:active,.again:active,.chan button:active,.views button:active,.sides button:active,.chats button:active,.days button:active,.menu button:active{background:var(--c-soft);color:var(--c-ground)}
+.plain:active,.person:active,.x:active,.again:active,.chan button:active,.views button:active,.sides button:active,.chats button:active,.days button:active,.menu :is(button,a):active{background:var(--c-soft);color:var(--c-ground)}
 .go:active,.launch:active,.say button:active{opacity:0.7}
 :is(button.blk,.team button,.wb button,button.ap):active:not(:disabled){outline:4px solid;outline-offset:-4px}
 button.ap:active{outline-offset:0}
@@ -414,6 +417,10 @@ button:is(.plain,.person,.x):disabled:is(:hover,:active){background:none}
 :root:has(body.widget):not(:has(#app[data-open="1"])){color-scheme:normal}
 /* The widths above are in em, so a reader's larger text size gets the one-column page. The top lines wrap when their words no longer fit. */
 .bar,.strip{flex-wrap:wrap}
+/* just wide enough for the two halves: the bar keeps its height, and its small line takes two lines when it must */
+@media (min-width:56.3125em) and (max-width:60em){.strip{flex-wrap:nowrap}
+.strip h1{white-space:nowrap}
+.strip .sample{text-wrap:balance}}
 .bar>*,.strip>*,.menu nav>*{min-width:auto}
 .bar h2{white-space:normal}
 /* A short screen (200% zoom, a phone held sideways): the page scrolls, so the chat keeps a usable height. */

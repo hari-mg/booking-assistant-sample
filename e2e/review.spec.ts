@@ -251,7 +251,7 @@ for (const size of [32, 24]) test(`with the browser's text size at ${size}px, no
   await demo(page);
   await page.screenshot({ path: `review-shots/app/bigtext${size}-start.png` });
   const found = () => page.evaluate(() => {
-    const controls = [...document.querySelectorAll<HTMLElement>("#app button, #app select, #app h1, #app h2")].filter((e) => !e.closest(".sr") && e.checkVisibility({ visibilityProperty: true }) && e.getBoundingClientRect().width > 2);
+    const controls = [...document.querySelectorAll<HTMLElement>("#app button, #app select, #app .menu a, #app h1, #app h2")].filter((e) => !e.closest(".sr") && e.checkVisibility({ visibilityProperty: true }) && e.getBoundingClientRect().width > 2);
     const boxes = controls.map((e) => [e, e.getBoundingClientRect()] as const);
     const over = boxes.flatMap(([a, r], i) => boxes.slice(i + 1).filter(([b, q]) => !a.contains(b) && !b.contains(a) && Math.min(r.right, q.right) - Math.max(r.left, q.left) > 2 && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 2 && !a.closest(".head, .log") && !b.closest(".head, .log")).map(([b]) => `${a.textContent!.trim().slice(0, 14)} / ${b.textContent!.trim().slice(0, 14)}`));
     const spilled = controls.filter((e) => e.tagName !== "SELECT" && !e.matches(".ap") && e.scrollWidth > e.clientWidth + 2).map((e) => e.textContent!.trim().slice(0, 14));

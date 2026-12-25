@@ -78,7 +78,7 @@ test("every button and list answers the mouse, in both themes", async ({ page })
   await bookOne(page);
   for (const colorScheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
-    const all = page.locator("#app button:enabled:visible, #app select:visible"), dull: string[] = [];
+    const all = page.locator("#app button:enabled:visible, #app select:visible, #app a:visible"), dull: string[] = [];
     const look = (e: Element) => { const s = getComputedStyle(e); return [s.backgroundColor, s.opacity, s.outlineStyle, s.outlineWidth, s.textDecorationThickness].join(); };
     for (let i = 0; i < await all.count(); i++) {
       const e = all.nth(i);
@@ -106,7 +106,7 @@ test("left edges line up, and headings don't jump between staff screens", async 
     }
     expect(new Set(lefts).size, `${size}: ${lefts}`).toBe(1);
     expect(Math.max(...y) - Math.min(...y), `${size}: ${y}`).toBeLessThanOrEqual(1);
-    if (size[0] < 900) expect(lefts[0]).toBe(await page.locator(".sides").evaluate((e) => Math.round(e.getBoundingClientRect().left + parseFloat(getComputedStyle(e).paddingLeft))));
+    if (size[0] < 900) expect(lefts[0]).toBe(await x(".sides")); // found and measured in one go: a redraw in between leaves nothing to measure
   }
 });
 
@@ -137,7 +137,38 @@ test("a title keeps its distance from the buttons beside it, at every width", as
       return [...bar.children].filter((e) => e !== h).map((e) => e.getBoundingClientRect()).filter((b) => b.top < t.bottom && b.bottom > t.top && b.left > t.left).map((b) => Math.round(b.left - t.right));
     }).filter((gap) => gap < 14));
     expect([width, near]).toEqual([width, []]);
+    // The bar keeps its height, its title is one line, and the link looks like the page names beside it.
+    await expect.poll(() => page.evaluate(() => {
+      const h = document.querySelector(".strip h1")!, looks = (e: Element) => { const s = getComputedStyle(e); const r = document.createRange(); r.selectNodeContents(e); return [s.fontSize, s.fontWeight, s.color, s.paddingLeft, Math.round(r.getBoundingClientRect().top * 2)].join(); };
+      return [Math.round(document.querySelector(".strip")!.getBoundingClientRect().height), h.getBoundingClientRect().height < 30, looks(document.querySelector(".menu a")!) === looks(document.querySelector(".menu button:not([aria-current])")!)];
+    }), `top line at ${width}`).toEqual([52, true, true]);
   }
+});
+
+test("on the test report no two columns read as one, at every width", async ({ page }) => {
+  const cdp = await page.context().newCDPSession(page), wrong = [];
+  // The browser's text size too: 24 and 32 are one and a half times and double.
+  for (const [text, widths] of [[16, [320, 360, 390, 768, 902, 1024, 1100, 1240, 1280, 1440, 1920]], [24, [320, 360, 390, 1024]], [32, [360, 390, 430, 1024]]] as const) for (const width of widths) {
+    await cdp.send("Page.setFontSizes", { fontSizes: { standard: text } });
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/#report");
+    await page.reload();
+    await expect(page.locator(".body table")).toHaveCount(2);
+    // The words themselves, not their boxes: two words can touch while their boxes only meet.
+    const seen = await page.evaluate(() => {
+      const words = (e: Element) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); };
+      const rows = [...document.querySelectorAll(".body table tr")];
+      return {
+        rows: rows.length,
+        tight: rows.flatMap((row) => [...row.children].slice(1).map((c) => ({ words: c.textContent, gap: Math.round(words(c).left - words(c.previousElementSibling!).right) }))).filter((c) => c.gap < 16),
+        broken: [...document.querySelectorAll(".body td")].filter((c) => words(c).height > 1.9 * parseFloat(getComputedStyle(c).fontSize)).length, // a score stays on one line
+        off: [...document.querySelectorAll(".body table")].filter((t) => { const s = getComputedStyle(t.parentElement!); return t.getBoundingClientRect().width > t.parentElement!.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight) + 1; }).length,
+      };
+    });
+    expect(seen.rows).toBeGreaterThan(8);
+    if (seen.tight.length || seen.broken || seen.off) wrong.push({ text, width, ...seen });
+  }
+  expect(wrong).toEqual([]);
 });
 
 test("the diary keeps its place when the line above it changes", async ({ page }) => {

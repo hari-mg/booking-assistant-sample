@@ -32,7 +32,7 @@ describe("docs/features.json", () => {
 });
 
 describe("docs/shots", () => {
-  type Shot = { file: string; feature?: string; use?: string; alt: string; dark: string };
+  type Shot = { file: string; feature?: string; use?: string; alt: string; dark: string; close?: string; closeAlt?: string };
   const shots = (JSON.parse(page("docs/shots/shots.json")) as { shots: Shot[] }).shots, size = (f: string) => { const b = readFileSync(f); return [b.readUInt32BE(16), b.readUInt32BE(20)] as const; };
   it("has one picture of its own for each feature, plus the hero and the home picture", () => {
     expect(shots.map((s) => s.feature ?? `use:${s.use}`).sort()).toEqual([...features.map((f) => f.id), "use:hero", "use:home"].sort());
@@ -40,6 +40,9 @@ describe("docs/shots", () => {
   });
   it.each(shots.map((s) => [s.file, s] as const))("%s says what it shows and has a dark twin of the same size", (_file, s) => {
     expect(s.alt.length).toBeGreaterThan(40); expect(s.dark).toBe(s.file.replace(".png", "-dark.png")); expect(size(s.dark)).toEqual(size(s.file));
+  });
+  it.each(shots.filter((s) => s.close).map((s) => [s.close!, s] as const))("%s has a dark twin of the same size, and is shorter than the whole picture", (file, s) => {
+    expect(size(file.replace(".png", "-dark.png"))).toEqual(size(file)); expect(size(file)[1]).toBeLessThan(size(s.file)[1]); if (s.closeAlt) expect(s.closeAlt.length).toBeGreaterThan(40);
   });
   it("has a 16:10 home picture", () => { const [w, h] = size(shots.find((s) => s.use === "home")!.file); expect(Math.abs(w / h - 1.6)).toBeLessThan(0.01); });
 });

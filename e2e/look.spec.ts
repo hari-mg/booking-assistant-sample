@@ -78,11 +78,21 @@ async function measure(page: Page) {
     return {
       wide: document.documentElement.scrollWidth > innerWidth,
       out: all.filter((e) => { const r = e.getBoundingClientRect(); return r.right > innerWidth + 1 || r.left < -1; }).map((e) => `${e.tagName}.${e.className}`).slice(0, 4),
-      small: all.filter((e) => e.matches("button,select,summary,input") && !e.matches(".ap") && e.getBoundingClientRect().height < 43.5).map((e) => (e.textContent || e.getAttribute("aria-label") || e.tagName).slice(0, 20)),
-      clipped: all.filter((e) => e.matches("button,h1,h2,h3,h4,b,li,p") && !e.matches(".ap,.tiny,.short") && e.clientWidth && e.scrollWidth > e.clientWidth + 2).map((e) => e.textContent!.slice(0, 24)),
+      small: all.filter((e) => e.matches("button,select,summary,input,.menu a") && !e.matches(".ap") && e.getBoundingClientRect().height < 43.5).map((e) => (e.textContent || e.getAttribute("aria-label") || e.tagName).slice(0, 20)),
+      clipped: all.filter((e) => e.matches("button,a,h1,h2,h3,h4,b,li,p") && !e.matches(".ap,.tiny,.short") && e.clientWidth && e.scrollWidth > e.clientWidth + 2).map((e) => e.textContent!.slice(0, 24)),
     };
   });
 }
+
+// Rarely, Safari's engine shows no sign of a press the test made. A failed test prints what the page was sent, to tell a lost press from a slow reply.
+const KINDS = ["pointerdown", "pointerup", "click", "keydown", "submit", "blur"];
+test.beforeEach(({ page }) => page.addInitScript((kinds) => {
+  const sent: string[] = ((window as any).sent = []);
+  for (const k of kinds) window.addEventListener(k, (e) => { const on = e.target as Element; sent.push(`${Math.round(e.timeStamp)} ${k} ${on.closest?.("button, input, form")?.outerHTML.slice(0, 70) ?? on.nodeName ?? "window"}`); }, true);
+}, KINDS));
+test.afterEach(async ({ page }, info) => {
+  if (info.status !== info.expectedStatus) console.log(`What the page was sent (${info.title}):\n${await page.evaluate(() => (window as any).sent.slice(-20).join("\n")).catch(String)}`);
+});
 
 for (const [name, reach] of Object.entries(STATES))
   test(`${name} at six widths, light and dark`, async ({ page, browserName }) => {
@@ -117,7 +127,7 @@ test("Tamil and Arabic fit at phone and laptop widths", async ({ page, browserNa
     await expect(page.locator(".win button.blk").first()).toBeVisible();
     await page.locator(".win button.blk").first().click();
     await page.locator(".win button.go").click();
-    await expect(page.locator(".win .card")).toBeVisible();
+    await expect(page.locator(".win .card").last()).toBeVisible(); // a quick reply has already added the booked one
     await expect(page.locator('.win button[data-a="calendar"]')).toBeVisible();
     expect.soft([lang, width, await roomy(page, `${SHOTS}/${browserName === "webkit" ? "safari-" : ""}lang-${lang}-${width}.png`)]).toEqual([lang, width, ROOMY]);
     expect([lang, width, await measure(page)]).toEqual([lang, width, { wide: false, out: [], small: [], clipped: [] }]);
