@@ -1,0 +1,137 @@
+{
+ "_note": "Sample project, made-up data. Written by e2e/shots.spec.ts (npm run shots). One entry per picture; `use` marks the two made for a site, which no feature shows; `dark` is the same picture in the dark theme.",
+ "shots": [
+  {
+   "file": "docs/shots/hero.png",
+   "use": "hero",
+   "alt": "The demo: on the left a customer's chat with a haircut just booked, on the right the salon's diary with the same appointment in the stylist's column.",
+   "dark": "docs/shots/hero-dark.png"
+  },
+  {
+   "file": "docs/shots/home.png",
+   "use": "home",
+   "alt": "A customer is about to press Confirm on a haircut, and the staff diary beside the chat shows the time that is being chosen.",
+   "dark": "docs/shots/home-dark.png"
+  },
+  {
+   "file": "docs/shots/book.png",
+   "feature": "book",
+   "alt": "The chat after a booking: “Booked”, then a card with the haircut, the day, the time, the stylist and a reference.",
+   "dark": "docs/shots/book-dark.png"
+  },
+  {
+   "file": "docs/shots/double.png",
+   "feature": "double",
+   "alt": "Another customer took the time first: the chat says “That time was just taken” and offers the nearest free times.",
+   "dark": "docs/shots/double-dark.png"
+  },
+  {
+   "file": "docs/shots/confirm.png",
+   "feature": "confirm",
+   "alt": "The appointment on a card with the buttons Confirm and Choose another time, and the line “Nothing is saved until you press Confirm.”",
+   "dark": "docs/shots/confirm-dark.png"
+  },
+  {
+   "file": "docs/shots/change.png",
+   "feature": "change",
+   "alt": "A customer moves an appointment: the time now and the new time side by side, with a button to confirm the change.",
+   "dark": "docs/shots/change-dark.png"
+  },
+  {
+   "file": "docs/shots/rules.png",
+   "feature": "rules",
+   "alt": "A full color and the patch test it needs, on two cards with their own times, booked together with one Confirm.",
+   "dark": "docs/shots/rules-dark.png"
+  },
+  {
+   "file": "docs/shots/private.png",
+   "feature": "private",
+   "alt": "Someone types a booking reference and a phone number that isn't on it. The chat answers that those details don't match a booking it can open.",
+   "dark": "docs/shots/private-dark.png"
+  },
+  {
+   "file": "docs/shots/answers.png",
+   "feature": "answers",
+   "alt": "A customer asks if a patch test is needed. Under the answer is the sentence it came from and the name of the salon's page.",
+   "dark": "docs/shots/answers-dark.png"
+  },
+  {
+   "file": "docs/shots/handover.png",
+   "feature": "handover",
+   "alt": "Both sides of a hand-over: staff have taken over the chat in the inbox, and their reply is in the customer's chat.",
+   "dark": "docs/shots/handover-dark.png"
+  },
+  {
+   "file": "docs/shots/languages.png",
+   "feature": "languages",
+   "alt": "The same booking in Hindi: the card, the buttons and the line that nothing is saved before the customer confirms.",
+   "dark": "docs/shots/languages-dark.png"
+  },
+  {
+   "file": "docs/shots/translate.png",
+   "feature": "translate",
+   "alt": "The staff inbox: a customer's Tamil message with its English above it, and a reply being written in English under the line saying which language Kavya reads",
+   "dark": "docs/shots/translate-dark.png"
+  },
+  {
+   "file": "docs/shots/diary.png",
+   "feature": "diary",
+   "alt": "The staff diary with one appointment opened and three free times to move it to.",
+   "dark": "docs/shots/diary-dark.png"
+  },
+  {
+   "file": "docs/shots/reminders.png",
+   "feature": "reminders",
+   "alt": "A reminder in the customer's chat, with the appointment's day, time, stylist and reference.",
+   "dark": "docs/shots/reminders-dark.png"
+  },
+  {
+   "file": "docs/shots/whatsapp.png",
+   "feature": "whatsapp",
+   "alt": "The demo's phone view, a stand-in and not WhatsApp's own screen: a haircut asked for in one message, an appointment to check, and the reply buttons.",
+   "dark": "docs/shots/whatsapp-dark.png"
+  },
+  {
+   "file": "docs/shots/widget.png",
+   "feature": "widget",
+   "alt": "A plain made-up website with the chat open in its bottom right corner, offering free times for a haircut.",
+   "dark": "docs/shots/widget-dark.png"
+  },
+  {
+   "file": "docs/shots/log.png",
+   "feature": "log",
+   "alt": "The activity list, newest first: each line has the time, who did it, what was done and which customer's chat it belongs to.",
+   "dark": "docs/shots/log-dark.png"
+  },
+  {
+   "file": "docs/shots/limits.png",
+   "feature": "limits",
+   "alt": "Typed replies are paused, with the hours until they are back. The buttons to book and to call a person are still there.",
+   "dark": "docs/shots/limits-dark.png"
+  },
+  {
+   "file": "docs/shots/copy.png",
+   "feature": "copy",
+   "alt": "The made-up salon's page: its services, prices and stylists all come from the salon's own settings folder.",
+   "dark": "docs/shots/copy-dark.png"
+  },
+  {
+   "file": "docs/shots/model.png",
+   "feature": "model",
+   "alt": "The same app on two AI models, side by side: how many test conversations Claude and the free demo model passed, by what was asked.",
+   "dark": "docs/shots/model-dark.png"
+  },
+  {
+   "file": "docs/shots/phone.png",
+   "feature": "phone",
+   "alt": "The demo on a phone: the appointment on a card, with Confirm within reach of a thumb.",
+   "dark": "docs/shots/phone-dark.png"
+  },
+  {
+   "file": "docs/shots/tested.png",
+   "feature": "tested",
+   "alt": "The test report: Claude passed 30 of 30 test conversations, the free demo model 24 of 30, and every test of the three guarantees passed.",
+   "dark": "docs/shots/tested-dark.png"
+  }
+ ]
+}

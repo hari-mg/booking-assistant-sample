@@ -1,0 +1,22 @@
+node_modules/
+.wrangler/
+.dev.vars
+.env*
+.DS_Store
+.cache/
+test-results/
+playwright-report/
+results/raw/
+
+# Working notes and pictures, kept out of git
+BRIEF.md
+review-shots/
+
+# Written by npm run check:release on this Mac
+.release-check/
+
+# The voice's recordings and the film's working files, made again from video/script.json
+video/audio/
+video/out/
+__pycache__/
+video/mkvideo

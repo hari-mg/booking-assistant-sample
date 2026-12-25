@@ -1,0 +1,29 @@
+{
+  "name": "booking-assistant",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Sample project with made-up data: a salon's booking assistant that books into a real diary and hands the chat over to staff.",
+  "dependencies": {
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@cloudflare/vitest-plugin": "1.11.3",
+    "@playwright/test": "1.66.0",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2",
+    "wrangler": "4.176.2"
+  },
+  "scripts": {
+    "types": "wrangler types --strict-vars=false",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --testTimeout=30000 && node --test test/design-tokens.test.ts",
+    "test:unit": "vitest run --project unit",
+    "test:worker": "vitest run --project worker",
+    "test:e2e": "PLAYWRIGHT_BROWSERS_PATH=${PLAYWRIGHT_BROWSERS_PATH:-$(ls -d ../doc-qa/node_modules/playwright-core/.local-browsers 2>/dev/null)} playwright test",
+    "shots": "PICTURES=1 npm run test:e2e -- --project desktop",
+    "check:release": "node scripts/check-release.mjs",
+    "deploy": "wrangler deploy --env production"
+  }
+}

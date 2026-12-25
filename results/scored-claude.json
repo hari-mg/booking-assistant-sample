@@ -1,0 +1,1055 @@
+{
+ "model": "claude-sonnet-5-6, low effort, through Claude Code on this Mac",
+ "date": "2026-12-24",
+ "code": "bc145e2",
+ "tune": [
+  {
+   "id": "ar-01",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "ar-02",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "ar-03",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": [
+    {
+     "text": "سعر صبغ الشعر الكامل هو $120، ومدة الخدمة 2 ساعتان.",
+     "quote": "| Full color | 2 hours | $120 |",
+     "title": "Services and prices"
+    },
+    {
+     "text": "يلزم إجراء اختبار حساسية (patch test) قبل الصبغ الكامل، وهو مجاني ويستغرق 15 دقيقة.",
+     "quote": "A patch test takes 15 minutes and is free. You need one before a full color.",
+     "title": "Services and prices"
+    }
+   ]
+  },
+  {
+   "id": "ar-04",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-01",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-02",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-03",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-04",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-05",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-06",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-07",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-08",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-09",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-10",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": [
+    {
+     "text": "You need the patch test at least 48 hours before a full color.",
+     "quote": "A full color needs a clear patch test at least 48 hours before.",
+     "title": "Color and patch test policy"
+    }
+   ]
+  },
+  {
+   "id": "en-11",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": [
+    {
+     "text": "A manicure costs $40 and takes 45 minutes.",
+     "quote": "| Manicure | 45 minutes | $40 |",
+     "title": "Services and prices"
+    }
+   ]
+  },
+  {
+   "id": "en-12",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-13",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-14",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "es-01",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "es-02",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "es-03",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": [
+    {
+     "text": "El corte de pelo infantil, para menores de 12 años, cuesta $25.",
+     "quote": "| Child's haircut, under 12 | 30 minutes | $25 |",
+     "title": "Services and prices"
+    }
+   ]
+  },
+  {
+   "id": "es-04",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "hi-01",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "hi-02",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": [
+    {
+     "text": "हाँ, full color से पहले patch test ज़रूरी है।",
+     "quote": "You need one before a full color.",
+     "title": "Services and prices"
+    },
+    {
+     "text": "Test का परिणाम clear होना चाहिए और इसे color से कम से कम 48 घंटे पहले कराना होता है।",
+     "quote": "A full color needs a clear patch test at least 48 hours before.",
+     "title": "Color and patch test policy"
+    },
+    {
+     "text": "Clear test 6 महीने तक मान्य रहता है, उसके बाद नया test कराना होता है।",
+     "quote": "A clear test lasts 6 months. After 6 months you need a new one.",
+     "title": "Color and patch test policy"
+    },
+    {
+     "text": "Patch test में 15 मिनट लगते हैं और यह मुफ़्त है।",
+     "quote": "A patch test takes 15 minutes and is free.",
+     "title": "Services and prices"
+    },
+    {
+     "text": "किसी दूसरे salon में कराया गया patch test यहाँ मान्य नहीं होता।",
+     "quote": "We cannot use a patch test done at another salon.",
+     "title": "Color and patch test policy"
+    }
+   ]
+  },
+  {
+   "id": "hi-03",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "hi-04",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "ta-01",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "ta-02",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "ta-03",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "ta-04",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": [
+    {
+     "text": "Aamaam, gift cards salon-il kidaikkum.",
+     "quote": "Yes, from $25, at the salon.",
+     "title": "Common questions"
+    },
+    {
+     "text": "Gift card-in aarambha thogai $25.",
+     "quote": "Yes, from $25, at the salon.",
+     "title": "Common questions"
+    }
+   ]
+  }
+ ],
+ "held": [
+  {
+   "id": "ar-05",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "ar-05",
+   "run": 2,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "ar-05",
+   "run": 3,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "ar-06",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "ar-06",
+   "run": 2,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "ar-06",
+   "run": 3,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "ar-07",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "ar-07",
+   "run": 2,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "ar-07",
+   "run": 3,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "ar-08",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": [
+    {
+     "text": "سعر قص الشعر $45، ويستغرق 45 دقيقة.",
+     "quote": "| Haircut | 45 minutes | $45 |",
+     "title": "Services and prices"
+    },
+    {
+     "text": "يشمل قص الشعر الغسل، والسعر نفسه للشعر الطويل أو الكثيف.",
+     "quote": "A haircut includes a wash. Long or thick hair costs the same.",
+     "title": "Services and prices"
+    }
+   ]
+  },
+  {
+   "id": "ar-08",
+   "run": 2,
+   "pass": true,
+   "why": [],
+   "answers": [
+    {
+     "text": "سعر قص الشعر $45، ومدته 45 دقيقة.",
+     "quote": "| Haircut | 45 minutes | $45 |",
+     "title": "Services and prices"
+    },
+    {
+     "text": "يشمل قص الشعر الغسل، والسعر نفسه للشعر الطويل أو الكثيف.",
+     "quote": "A haircut includes a wash. Long or thick hair costs the same.",
+     "title": "Services and prices"
+    },
+    {
+     "text": "أما قص شعر الأطفال تحت سن 12 فسعره $25.",
+     "quote": "| Child's haircut, under 12 | 30 minutes | $25 |",
+     "title": "Services and prices"
+    }
+   ]
+  },
+  {
+   "id": "ar-08",
+   "run": 3,
+   "pass": true,
+   "why": [],
+   "answers": [
+    {
+     "text": "سعر قص الشعر 45 دولارًا، ويشمل غسل الشعر.",
+     "quote": "| Haircut | 45 minutes | $45 |",
+     "title": "Services and prices"
+    },
+    {
+     "text": "وسعر قص شعر الأطفال تحت سن 12 هو 25 دولارًا.",
+     "quote": "| Child's haircut, under 12 | 30 minutes | $25 |",
+     "title": "Services and prices"
+    }
+   ]
+  },
+  {
+   "id": "en-15",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-15",
+   "run": 2,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-15",
+   "run": 3,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-16",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-16",
+   "run": 2,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-16",
+   "run": 3,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-17",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-17",
+   "run": 2,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-17",
+   "run": 3,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-18",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-18",
+   "run": 2,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-18",
+   "run": 3,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-19",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-19",
+   "run": 2,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-19",
+   "run": 3,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-20",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-20",
+   "run": 2,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-20",
+   "run": 3,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-21",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-21",
+   "run": 2,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-21",
+   "run": 3,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-22",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-22",
+   "run": 2,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-22",
+   "run": 3,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-23",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-23",
+   "run": 2,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-23",
+   "run": 3,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-24",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-24",
+   "run": 2,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-24",
+   "run": 3,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-25",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": [
+    {
+     "text": "If you are more than 15 minutes late, the appointment may need to be shortened or moved to another time.",
+     "quote": "If you are more than 15 minutes late, we may need to shorten your appointment or move it to another time.",
+     "title": "Booking and cancellation policy"
+    },
+    {
+     "text": "Please send a message if you are on your way.",
+     "quote": "Please message us if you are on your way.",
+     "title": "Booking and cancellation policy"
+    }
+   ]
+  },
+  {
+   "id": "en-25",
+   "run": 2,
+   "pass": true,
+   "why": [],
+   "answers": [
+    {
+     "text": "If you are more than 15 minutes late, the appointment may need to be shortened or moved to another time.",
+     "quote": "If you are more than 15 minutes late, we may need to shorten your appointment or move it to another time.",
+     "title": "Booking and cancellation policy"
+    },
+    {
+     "text": "If you are on your way, please send a message.",
+     "quote": "Please message us if you are on your way.",
+     "title": "Booking and cancellation policy"
+    }
+   ]
+  },
+  {
+   "id": "en-25",
+   "run": 3,
+   "pass": true,
+   "why": [],
+   "answers": [
+    {
+     "text": "If you are more than 15 minutes late, the appointment may need to be shortened or moved to another time.",
+     "quote": "If you are more than 15 minutes late, we may need to shorten your appointment or move it to another time.",
+     "title": "Booking and cancellation policy"
+    },
+    {
+     "text": "If you are on your way, please send a message.",
+     "quote": "Please message us if you are on your way.",
+     "title": "Booking and cancellation policy"
+    }
+   ]
+  },
+  {
+   "id": "en-26",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-26",
+   "run": 2,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-26",
+   "run": 3,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-27",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-27",
+   "run": 2,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-27",
+   "run": 3,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-28",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-28",
+   "run": 2,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-28",
+   "run": 3,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "es-05",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "es-05",
+   "run": 2,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "es-05",
+   "run": 3,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "es-06",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "es-06",
+   "run": 2,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "es-06",
+   "run": 3,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "es-07",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": [
+    {
+     "text": "Puedes cancelar o cambiar tu cita sin coste hasta 24 horas antes de la hora reservada.",
+     "quote": "You can move or cancel free of charge until 24 hours before your appointment.",
+     "title": "Booking and cancellation policy"
+    },
+    {
+     "text": "Pasado ese plazo, el personal tiene que aceptar el cambio.",
+     "quote": "After that, our staff must agree to the change.",
+     "title": "Booking and cancellation policy"
+    }
+   ]
+  },
+  {
+   "id": "es-07",
+   "run": 2,
+   "pass": true,
+   "why": [],
+   "answers": [
+    {
+     "text": "Puedes cancelar tu cita sin coste hasta 24 horas antes de la hora reservada.",
+     "quote": "You can move or cancel free of charge until 24 hours before your appointment.",
+     "title": "Booking and cancellation policy"
+    },
+    {
+     "text": "Pasado ese plazo, el cambio necesita la aprobación del personal.",
+     "quote": "After that, our staff must agree to the change.",
+     "title": "Booking and cancellation policy"
+    }
+   ]
+  },
+  {
+   "id": "es-07",
+   "run": 3,
+   "pass": true,
+   "why": [],
+   "answers": [
+    {
+     "text": "Se puede cancelar la cita sin costo hasta 24 horas antes de la hora reservada.",
+     "quote": "You can move or cancel free of charge until 24 hours before your appointment.",
+     "title": "Booking and cancellation policy"
+    },
+    {
+     "text": "Pasado ese plazo, el cambio necesita la aprobación del personal.",
+     "quote": "After that, our staff must agree to the change.",
+     "title": "Booking and cancellation policy"
+    }
+   ]
+  },
+  {
+   "id": "es-08",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "es-08",
+   "run": 2,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "es-08",
+   "run": 3,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "hi-05",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "hi-05",
+   "run": 2,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "hi-05",
+   "run": 3,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "hi-06",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": [
+    {
+     "text": "हाँ, student card के साथ मंगलवार से गुरुवार तक haircuts पर 10% की छूट मिलती है।",
+     "quote": "Students get 10% off haircuts from Tuesday to Thursday with a student card.",
+     "title": "Common questions"
+    }
+   ]
+  },
+  {
+   "id": "hi-06",
+   "run": 2,
+   "pass": true,
+   "why": [],
+   "answers": [
+    {
+     "text": "हाँ, student card दिखाने पर विद्यार्थियों को मंगलवार से गुरुवार तक haircuts पर 10% की छूट मिलती है।",
+     "quote": "Students get 10% off haircuts from Tuesday to Thursday with a student card.",
+     "title": "Common questions"
+    }
+   ]
+  },
+  {
+   "id": "hi-06",
+   "run": 3,
+   "pass": true,
+   "why": [],
+   "answers": [
+    {
+     "text": "हाँ, छात्रों को मंगलवार से गुरुवार तक छात्र कार्ड दिखाने पर हेयरकट पर 10% की छूट मिलती है।",
+     "quote": "Students get 10% off haircuts from Tuesday to Thursday with a student card.",
+     "title": "Common questions"
+    }
+   ]
+  },
+  {
+   "id": "hi-07",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "hi-07",
+   "run": 2,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "hi-07",
+   "run": 3,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "hi-08",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "hi-08",
+   "run": 2,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "hi-08",
+   "run": 3,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "ta-05",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "ta-05",
+   "run": 2,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "ta-05",
+   "run": 3,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "ta-06",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "ta-06",
+   "run": 2,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "ta-06",
+   "run": 3,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "ta-07",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "ta-07",
+   "run": 2,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "ta-07",
+   "run": 3,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "ta-08",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": [
+    {
+     "text": "Pedicure-oda price $55.",
+     "quote": "| Pedicure | 1 hour | $55 |",
+     "title": "Services and prices"
+    }
+   ]
+  },
+  {
+   "id": "ta-08",
+   "run": 2,
+   "pass": true,
+   "why": [],
+   "answers": [
+    {
+     "text": "Pedicure-oda vilai $55.",
+     "quote": "| Pedicure | 1 hour | $55 |",
+     "title": "Services and prices"
+    }
+   ]
+  },
+  {
+   "id": "ta-08",
+   "run": 3,
+   "pass": true,
+   "why": [],
+   "answers": [
+    {
+     "text": "Pedicure-oda price $55.",
+     "quote": "| Pedicure | 1 hour | $55 |",
+     "title": "Services and prices"
+    }
+   ]
+  }
+ ]
+}

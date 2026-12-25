@@ -1,0 +1,234 @@
+{
+ "_note": "Sample project, made-up data. Every feature a page names is here, is built, and has a test that proves it (test/unit/features.test.ts checks the list). A feature the demo doesn't have says so in not_in_demo.",
+ "features": [
+  {
+   "id": "book",
+   "feature": "Customers book in the chat, and the appointment lands in your diary",
+   "benefit": "Three taps in the chat book a haircut, at any hour, with nobody at the desk.",
+   "in_demo": true,
+   "shown": "docs/shots/book.png",
+   "tests": [
+    "e2e/demo.spec.ts::five taps: book, and see it land in the staff diary",
+    "test/worker/web.test.ts::books by taps with no model call, and puts it in the staff diary and a calendar file"
+   ]
+  },
+  {
+   "id": "double",
+   "feature": "One time is never booked twice",
+   "benefit": "Two customers can press at the same moment, and only one gets the chair.",
+   "in_demo": true,
+   "shown": "docs/shots/double.png",
+   "tests": [
+    "test/worker/double-booking.test.ts::one is booked, and it holds all of its time",
+    "test/worker/double-booking.test.ts::nobody with the database in hand can pass a held time to someone else"
+   ]
+  },
+  {
+   "id": "confirm",
+   "feature": "Nothing is booked without the customer's yes",
+   "benefit": "The AI can offer a time. It can't book, move or cancel one.",
+   "in_demo": true,
+   "shown": "docs/shots/confirm.png",
+   "tests": [
+    "test/worker/chat.test.ts::whatever the model says, it cannot confirm",
+    "test/worker/booking.test.ts::asking writes nothing; Confirm writes exactly that booking and holds its time",
+    "test/worker/booking.test.ts::the assistant has no tool that writes, approves, or works as staff"
+   ]
+  },
+  {
+   "id": "change",
+   "feature": "Customers move or cancel by themselves, until the cut-off you set",
+   "benefit": "Fewer calls to change a time. A late change waits for your staff to agree.",
+   "in_demo": true,
+   "shown": "docs/shots/change.png",
+   "tests": [
+    "e2e/demo.spec.ts::move, then cancel, the appointment just booked",
+    "test/worker/booking.test.ts::less than 24 hours before, the customer alone can't: it goes to staff",
+    "test/worker/web.test.ts::answers a late request, and the customer hears"
+   ]
+  },
+  {
+   "id": "rules",
+   "feature": "Your own booking rules, kept by code",
+   "benefit": "A color is never booked without its patch test, whatever the AI or the customer says.",
+   "in_demo": true,
+   "shown": "docs/shots/rules.png",
+   "tests": [
+    "test/worker/booking.test.ts::a color with no test on record needs one; one Confirm books both",
+    "test/worker/booking.test.ts::a test less than 48 hours before the color is refused",
+    "test/unit/rules.test.ts::are exactly the times the rules allow and nobody holds: every service, person and quarter hour of 9 days, at both businesses"
+   ]
+  },
+  {
+   "id": "private",
+   "feature": "No one can open another customer's booking",
+   "benefit": "A guessed reference shows nothing, not even that the booking exists.",
+   "in_demo": true,
+   "shown": "docs/shots/private.png",
+   "tests": [
+    "test/worker/booking.test.ts::can't be seen, moved, cancelled or re-asked by another customer, by any route",
+    "test/worker/chat.test.ts::another customer's reference answers the same as one that doesn't exist"
+   ]
+  },
+  {
+   "id": "answers",
+   "feature": "Answers from your own pages, with the sentence it used",
+   "benefit": "Customers can see where an answer comes from. If your pages don't say, it offers a person.",
+   "in_demo": true,
+   "shown": "docs/shots/answers.png",
+   "tests": [
+    "test/worker/chat.test.ts::answers from the documents with the quote",
+    "test/worker/chat.test.ts::what isn't in the documents goes to a person",
+    "test/unit/chat.test.ts::drops a made-up quote, and a right quote under a wrong number"
+   ]
+  },
+  {
+   "id": "handover",
+   "feature": "Your staff can take over any chat",
+   "benefit": "The customer asks for a person, your staff answer in the same chat, and the assistant stays silent.",
+   "in_demo": true,
+   "shown": "docs/shots/handover.png",
+   "tests": [
+    "e2e/demo.spec.ts::a person: called, takes over, replies, hands back, closes",
+    "test/worker/chat.test.ts::staff take over: the assistant says nothing and staff keep the chat"
+   ]
+  },
+  {
+   "id": "languages",
+   "feature": "Speaks English, Spanish, Arabic, Hindi and Tamil",
+   "benefit": "Customers write in their own language. Hindi and Tamil work in English letters too.",
+   "in_demo": true,
+   "shown": "docs/shots/languages.png",
+   "tests": [
+    "e2e/demo.spec.ts::another language changes the chat's words and its direction",
+    "test/worker/whatsapp.test.ts::answers in the customer's language", "test/unit/chat.test.ts::tells a script from English letters", "test/unit/whatsapp.test.ts::has all seven sets complete, with no English left in another language"
+   ]
+  },
+  {
+   "id": "translate",
+   "feature": "Your staff read and write English",
+   "benefit": "They see each message in English. If a translated reply changes a number, they are asked before it goes.",
+   "in_demo": true,
+   "shown": "docs/shots/translate.png",
+   "tests": [
+    "test/worker/chat.test.ts::once staff take over the assistant is silent, buttons still work, and typed words reach staff in English",
+    "test/worker/chat.test.ts::a staff reply is translated, and a changed number is shown before it is sent"
+   ]
+  },
+  {
+   "id": "diary",
+   "feature": "Staff can move or cancel from the diary",
+   "benefit": "The customer sees the change in the chat, in their own language.",
+   "in_demo": true,
+   "shown": "docs/shots/diary.png",
+   "tests": [
+    "e2e/demo.spec.ts::staff change the diary by hand, and the customer is told",
+    "test/worker/booking.test.ts::move and cancel any booking, a ready-made one too, even late, each logged as staff"
+   ]
+  },
+  {
+   "id": "reminders",
+   "feature": "Reminders go by the booking as it stands now",
+   "benefit": "A moved appointment gets the new time, and a canceled one gets no reminder.",
+   "in_demo": true,
+   "shown": "docs/shots/reminders.png",
+   "tests": [
+    "test/worker/web.test.ts::sends a reminder from the booking as it stands now, none for a cancelled one",
+    "test/worker/whatsapp.test.ts::reminds once at 24 hours and once at 2, and again for a moved booking"
+   ]
+  },
+  {
+   "id": "whatsapp",
+   "feature": "Ready for WhatsApp, with its buttons and lists",
+   "benefit": "The same assistant, diary and rules, where your customers already write.",
+   "in_demo": false,
+   "not_in_demo": "Not in this demo: sending through WhatsApp itself. In a real deployment, the same code sends through your own WhatsApp Business number.",
+   "shown": "docs/shots/whatsapp.png",
+   "tests": [
+    "e2e/demo.spec.ts::the WhatsApp view books through the adapter",
+    "test/worker/whatsapp.test.ts::greets, offers two times and More times, and books on Confirm, replying to the business-scoped ID",
+    "test/worker/whatsapp.test.ts::refuses a wrong signature and writes nothing"
+   ]
+  },
+  {
+   "id": "widget",
+   "feature": "One line of script puts the chat on your website",
+   "benefit": "It works on the site you have. Only the sites you list can show it.",
+   "in_demo": false,
+   "not_in_demo": "Not in this demo: the chat on another website. In a real deployment, one line of script puts it on yours.",
+   "shown": "docs/shots/widget.png",
+   "tests": [
+    "e2e/demo.spec.ts::the widget works inside an allowed site, and not another",
+    "test/worker/web.test.ts::lets only listed sites frame the widget, and nobody the rest"
+   ]
+  },
+  {
+   "id": "log",
+   "feature": "One list of every booking, change and hand-over",
+   "benefit": "You see what was done, when, and by whom: the customer, your staff or the assistant. The app can't edit a line.",
+   "in_demo": true,
+   "shown": "docs/shots/log.png",
+   "tests": [
+    "test/worker/screens.test.ts::the activity list in plain words, each step with its chat",
+    "test/shared/approvals.test.ts::can't edit, delete or overwrite the log, or log a change as done when it isn't"
+   ]
+  },
+  {
+   "id": "limits",
+   "feature": "A daily limit on what the AI may cost",
+   "benefit": "When the day's budget is used up, typed replies pause. Booking by button still works.",
+   "in_demo": true,
+   "shown": "docs/shots/limits.png",
+   "tests": [
+    "test/worker/chat.test.ts::when the day's budget is gone typed replies pause; buttons and a person still work",
+    "test/worker/chat.test.ts::opens with a hello, and the whole path calls no model"
+   ]
+  },
+  {
+   "id": "copy",
+   "feature": "Each business has its own settings folder",
+   "benefit": "Your services, prices, staff, hours and rules go in one folder. The booking code stays the same.",
+   "in_demo": false,
+   "not_in_demo": "Not in this demo: a second business. In a real deployment, yours has its own folder.",
+   "shown": "docs/shots/copy.png",
+   "tests": [
+    "test/unit/rules.test.ts::each business has its own cut-off",
+    "test/unit/rules.test.ts::are exactly the times the rules allow and nobody holds: every service, person and quarter hour of 9 days, at both businesses"
+   ]
+  },
+  {
+   "id": "model",
+   "feature": "The AI model is a setting",
+   "benefit": "Claude, a model on your own server, or Cloudflare's. Changing it changes no code.",
+   "in_demo": true,
+   "shown": "docs/shots/model.png",
+   "tests": [
+    "test/unit/models.test.ts::sends the same shape, with the key only in the header",
+    "test/unit/models.test.ts::takes extra fields from CHAT_EXTRA, so thinking gets its own room and the effort can be set",
+    "test/unit/models.test.ts::sends tools and results in the shape Cloudflare's schema gives, with thinking off"
+   ]
+  },
+  {
+   "id": "phone",
+   "feature": "Works on a phone and in dark mode",
+   "benefit": "Customers book from where they are, and staff can answer from there too.",
+   "in_demo": true,
+   "shown": "docs/shots/phone.png",
+   "tests": [
+    "e2e/look.spec.ts::${name} at six widths, light and dark",
+    "e2e/ui.spec.ts::on a phone the chat is still at its end after a look at the staff side"
+   ]
+  },
+  {
+   "id": "tested",
+   "feature": "Tested on 30 conversations kept aside until the test",
+   "benefit": "You see how often it is right, and where it is wrong, before you rely on it.",
+   "in_demo": true,
+   "shown": "docs/shots/tested.png",
+   "tests": [
+    "test/unit/scores.test.ts::%s is what the saved runs say",
+    "test/unit/scores.test.ts::counts a conversation with one failed run, or a run missing, as not passed"
+   ]
+  }
+ ]
+}

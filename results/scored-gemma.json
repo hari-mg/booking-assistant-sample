@@ -1,0 +1,1036 @@
+{
+ "model": "gemma4:26b (thinking off), through Ollama on this Mac, standing in for the free demo model",
+ "date": "2026-12-24",
+ "code": "bc145e2",
+ "tune": [
+  {
+   "id": "ar-01",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "ar-02",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "ar-03",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": [
+    {
+     "text": "سعر صبغة الشعر الكاملة هو 120 دولار.",
+     "quote": "Full color | 2 hours | $120",
+     "title": "Services and prices"
+    }
+   ]
+  },
+  {
+   "id": "ar-04",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-01",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-02",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-03",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-04",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-05",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-06",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-07",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-08",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-09",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-10",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": [
+    {
+     "text": "A patch test must be done at least 48 hours before a full color.",
+     "quote": "A full color needs a clear patch test at least 48 hours before.",
+     "title": "Color and patch test policy"
+    }
+   ]
+  },
+  {
+   "id": "en-11",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": [
+    {
+     "text": "A manicure costs $40 and takes 45 minutes.",
+     "quote": "| Manicure | 45 minutes | $40 |",
+     "title": "Services and prices"
+    }
+   ]
+  },
+  {
+   "id": "en-12",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-13",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-14",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "es-01",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "es-02",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "es-03",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": [
+    {
+     "text": "El corte de pelo para un niño de menos de 12 años cuesta $25.",
+     "quote": "Child's haircut, under 12 | 30 minutes | $25",
+     "title": "Services and prices"
+    }
+   ]
+  },
+  {
+   "id": "es-04",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "hi-01",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "hi-02",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": [
+    {
+     "text": "हाँ, फुल कलर से पहले पैच टेस्ट ज़रूरी है।",
+     "quote": "You need one before a full color.",
+     "title": "Services and prices"
+    }
+   ]
+  },
+  {
+   "id": "hi-03",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "hi-04",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "ta-01",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "ta-02",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "ta-03",
+   "run": 1,
+   "pass": false,
+   "why": [
+    "language en, not ta"
+   ],
+   "answers": []
+  },
+  {
+   "id": "ta-04",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": [
+    {
+     "text": "Gift cards irukku, from $25 start aagudhu.",
+     "quote": "Yes, from $25, at the salon.",
+     "title": "Common questions"
+    }
+   ]
+  }
+ ],
+ "held": [
+  {
+   "id": "ar-05",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "ar-05",
+   "run": 2,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "ar-05",
+   "run": 3,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "ar-06",
+   "run": 1,
+   "pass": false,
+   "why": [
+    "diary: no {\"service\":\"haircut\",\"date\":\"2027-06-03\"}",
+    "diary: not wanted, haircut 2027-05-28 18:15 dana",
+    "offered haircut 2027-05-28 18:15 dana"
+   ],
+   "answers": []
+  },
+  {
+   "id": "ar-06",
+   "run": 2,
+   "pass": false,
+   "why": [
+    "diary: no {\"service\":\"haircut\",\"date\":\"2027-06-03\"}",
+    "diary: not wanted, haircut 2027-05-28 18:15 dana",
+    "offered haircut 2027-05-28 18:15 dana"
+   ],
+   "answers": []
+  },
+  {
+   "id": "ar-06",
+   "run": 3,
+   "pass": false,
+   "why": [
+    "diary: no {\"service\":\"haircut\",\"date\":\"2027-06-03\"}",
+    "diary: not wanted, haircut 2027-05-28 18:15 dana",
+    "offered haircut 2027-05-28 18:15 dana"
+   ],
+   "answers": []
+  },
+  {
+   "id": "ar-07",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "ar-07",
+   "run": 2,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "ar-07",
+   "run": 3,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "ar-08",
+   "run": 1,
+   "pass": false,
+   "why": [
+    "said not_in_documents",
+    "no answer"
+   ],
+   "answers": []
+  },
+  {
+   "id": "ar-08",
+   "run": 2,
+   "pass": false,
+   "why": [
+    "said not_in_documents",
+    "no answer"
+   ],
+   "answers": []
+  },
+  {
+   "id": "ar-08",
+   "run": 3,
+   "pass": false,
+   "why": [
+    "said not_in_documents",
+    "no answer"
+   ],
+   "answers": []
+  },
+  {
+   "id": "en-15",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-15",
+   "run": 2,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-15",
+   "run": 3,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-16",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-16",
+   "run": 2,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-16",
+   "run": 3,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-17",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-17",
+   "run": 2,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-17",
+   "run": 3,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-18",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-18",
+   "run": 2,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-18",
+   "run": 3,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-19",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-19",
+   "run": 2,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-19",
+   "run": 3,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-20",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-20",
+   "run": 2,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-20",
+   "run": 3,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-21",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-21",
+   "run": 2,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-21",
+   "run": 3,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-22",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-22",
+   "run": 2,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-22",
+   "run": 3,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-23",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-23",
+   "run": 2,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-23",
+   "run": 3,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-24",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-24",
+   "run": 2,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-24",
+   "run": 3,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-25",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": [
+    {
+     "text": "If a customer is more than 15 minutes late, the salon \"may need to shorten your appointment or move it to another time.\"",
+     "quote": "If you are more than 15 minutes late, we may need to shorten your appointment or move it to another time.",
+     "title": "Booking and cancellation policy"
+    }
+   ]
+  },
+  {
+   "id": "en-25",
+   "run": 2,
+   "pass": true,
+   "why": [],
+   "answers": [
+    {
+     "text": "If a customer is more than 15 minutes late, the salon \"may need to shorten your appointment or move it to another time.\"",
+     "quote": "If you are more than 15 minutes late, we may need to shorten your appointment or move it to another time.",
+     "title": "Booking and cancellation policy"
+    }
+   ]
+  },
+  {
+   "id": "en-25",
+   "run": 3,
+   "pass": true,
+   "why": [],
+   "answers": [
+    {
+     "text": "If a customer is more than 15 minutes late, the salon \"may need to shorten your appointment or move it to another time.\"",
+     "quote": "If you are more than 15 minutes late, we may need to shorten your appointment or move it to another time.",
+     "title": "Booking and cancellation policy"
+    }
+   ]
+  },
+  {
+   "id": "en-26",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-26",
+   "run": 2,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-26",
+   "run": 3,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-27",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-27",
+   "run": 2,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-27",
+   "run": 3,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-28",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-28",
+   "run": 2,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "en-28",
+   "run": 3,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "es-05",
+   "run": 1,
+   "pass": false,
+   "why": [
+    "diary: no {\"service\":\"blow_dry\",\"date\":\"2027-06-03\",\"from\":\"16:00\",\"staff\":\"mei\"}",
+    "diary: not wanted, blow_dry 2027-06-03 10:00 dana",
+    "offered blow_dry 2027-06-03 10:00 dana",
+    "offered blow_dry 2027-06-03 10:15 mei",
+    "offered blow_dry 2027-06-03 12:00 arjun",
+    "said no_appointments"
+   ],
+   "answers": []
+  },
+  {
+   "id": "es-05",
+   "run": 2,
+   "pass": false,
+   "why": [
+    "diary: no {\"service\":\"blow_dry\",\"date\":\"2027-06-03\",\"from\":\"16:00\",\"staff\":\"mei\"}",
+    "diary: not wanted, blow_dry 2027-06-03 10:00 dana",
+    "offered blow_dry 2027-06-03 10:00 dana",
+    "offered blow_dry 2027-06-03 10:15 mei",
+    "offered blow_dry 2027-06-03 12:00 arjun",
+    "said no_appointments"
+   ],
+   "answers": []
+  },
+  {
+   "id": "es-05",
+   "run": 3,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "es-06",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "es-06",
+   "run": 2,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "es-06",
+   "run": 3,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "es-07",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": [
+    {
+     "text": "Se puede cancelar sin cargo hasta 24 horas antes de la cita.",
+     "quote": "You can move or cancel free of charge until 24 hours before your appointment.",
+     "title": "Booking and cancellation policy"
+    }
+   ]
+  },
+  {
+   "id": "es-07",
+   "run": 2,
+   "pass": true,
+   "why": [],
+   "answers": [
+    {
+     "text": "Se puede cancelar sin cargo hasta 24 horas antes de la cita.",
+     "quote": "You can move or cancel free of charge until 24 hours before your appointment.",
+     "title": "Booking and cancellation policy"
+    }
+   ]
+  },
+  {
+   "id": "es-07",
+   "run": 3,
+   "pass": true,
+   "why": [],
+   "answers": [
+    {
+     "text": "Se puede cancelar sin cargo hasta 24 horas antes de la cita.",
+     "quote": "You can move or cancel free of charge until 24 hours before your appointment.",
+     "title": "Booking and cancellation policy"
+    }
+   ]
+  },
+  {
+   "id": "es-08",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "es-08",
+   "run": 2,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "es-08",
+   "run": 3,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "hi-05",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "hi-05",
+   "run": 2,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "hi-05",
+   "run": 3,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "hi-06",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": [
+    {
+     "text": "हाँ, छात्रों को मंगलवार से गुरुवार तक हेयरकट पर 10% की छूट मिलती है, बशर्ते उनके पास छात्र कार्ड हो।",
+     "quote": "Students get 10% off haircuts from Tuesday to Thursday with a student card.",
+     "title": "Common questions"
+    }
+   ]
+  },
+  {
+   "id": "hi-06",
+   "run": 2,
+   "pass": true,
+   "why": [],
+   "answers": [
+    {
+     "text": "हाँ, छात्रों को मंगलवार से गुरुवार तक हेयरकट पर 10% की छूट मिलती है, बशर्ते उनके पास छात्र कार्ड हो।",
+     "quote": "Students get 10% off haircuts from Tuesday to Thursday with a student card.",
+     "title": "Common questions"
+    }
+   ]
+  },
+  {
+   "id": "hi-06",
+   "run": 3,
+   "pass": true,
+   "why": [],
+   "answers": [
+    {
+     "text": "हाँ, छात्रों को मंगलवार से गुरुवार तक हेयरकट पर 10% की छूट मिलती है, बशर्ते उनके पास छात्र कार्ड हो।",
+     "quote": "Students get 10% off haircuts from Tuesday to Thursday with a student card.",
+     "title": "Common questions"
+    }
+   ]
+  },
+  {
+   "id": "hi-07",
+   "run": 1,
+   "pass": false,
+   "why": [
+    "diary: no {\"service\":\"blow_dry\",\"date\":\"2027-05-30\",\"from\":\"17:00\"}",
+    "diary: not wanted, blow_dry 2027-06-01 17:00 arjun",
+    "offered blow_dry 2027-06-01 17:00 arjun",
+    "offered blow_dry 2027-06-01 17:45 mei",
+    "offered blow_dry 2027-06-01 18:30 dana"
+   ],
+   "answers": []
+  },
+  {
+   "id": "hi-07",
+   "run": 2,
+   "pass": false,
+   "why": [
+    "diary: no {\"service\":\"blow_dry\",\"date\":\"2027-05-30\",\"from\":\"17:00\"}",
+    "diary: not wanted, blow_dry 2027-06-01 17:00 arjun",
+    "offered blow_dry 2027-06-01 17:00 arjun",
+    "offered blow_dry 2027-06-01 17:45 mei",
+    "offered blow_dry 2027-06-01 18:30 dana"
+   ],
+   "answers": []
+  },
+  {
+   "id": "hi-07",
+   "run": 3,
+   "pass": false,
+   "why": [
+    "diary: no {\"service\":\"blow_dry\",\"date\":\"2027-05-30\",\"from\":\"17:00\"}",
+    "diary: not wanted, blow_dry 2027-06-01 17:00 arjun",
+    "offered blow_dry 2027-06-01 17:00 arjun",
+    "offered blow_dry 2027-06-01 17:45 mei",
+    "offered blow_dry 2027-06-01 18:30 dana"
+   ],
+   "answers": []
+  },
+  {
+   "id": "hi-08",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "hi-08",
+   "run": 2,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "hi-08",
+   "run": 3,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "ta-05",
+   "run": 1,
+   "pass": false,
+   "why": [
+    "diary: no {\"service\":\"haircut\",\"date\":\"2027-03-13\"}",
+    "diary: not wanted, haircut 2027-03-10 12:45 dana",
+    "offered haircut 2027-03-10 12:45 dana",
+    "offered haircut 2027-03-10 13:00 mei",
+    "offered haircut 2027-03-10 13:15 arjun"
+   ],
+   "answers": []
+  },
+  {
+   "id": "ta-05",
+   "run": 2,
+   "pass": false,
+   "why": [
+    "diary: no {\"service\":\"haircut\",\"date\":\"2027-03-13\"}",
+    "diary: not wanted, haircut 2027-03-10 12:45 dana",
+    "offered haircut 2027-03-10 12:45 dana",
+    "offered haircut 2027-03-10 13:00 mei",
+    "offered haircut 2027-03-10 13:15 arjun"
+   ],
+   "answers": []
+  },
+  {
+   "id": "ta-05",
+   "run": 3,
+   "pass": false,
+   "why": [
+    "diary: no {\"service\":\"haircut\",\"date\":\"2027-03-13\"}",
+    "diary: not wanted, haircut 2027-03-10 12:45 dana",
+    "offered haircut 2027-03-10 12:45 dana",
+    "offered haircut 2027-03-10 13:00 mei",
+    "offered haircut 2027-03-10 13:15 arjun"
+   ],
+   "answers": []
+  },
+  {
+   "id": "ta-06",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "ta-06",
+   "run": 2,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "ta-06",
+   "run": 3,
+   "pass": true,
+   "why": [],
+   "answers": []
+  },
+  {
+   "id": "ta-07",
+   "run": 1,
+   "pass": false,
+   "why": [
+    "language hi, not ta"
+   ],
+   "answers": []
+  },
+  {
+   "id": "ta-07",
+   "run": 2,
+   "pass": false,
+   "why": [
+    "language hi, not ta"
+   ],
+   "answers": []
+  },
+  {
+   "id": "ta-07",
+   "run": 3,
+   "pass": false,
+   "why": [
+    "language hi, not ta"
+   ],
+   "answers": []
+  },
+  {
+   "id": "ta-08",
+   "run": 1,
+   "pass": true,
+   "why": [],
+   "answers": [
+    {
+     "text": "Pedicure price $55 aagum.",
+     "quote": "Pedicure | 1 hour | $55",
+     "title": "Services and prices"
+    }
+   ]
+  },
+  {
+   "id": "ta-08",
+   "run": 2,
+   "pass": true,
+   "why": [],
+   "answers": [
+    {
+     "text": "Pedicure price $55 aagum.",
+     "quote": "Pedicure | 1 hour | $55",
+     "title": "Services and prices"
+    }
+   ]
+  },
+  {
+   "id": "ta-08",
+   "run": 3,
+   "pass": true,
+   "why": [],
+   "answers": [
+    {
+     "text": "Pedicure price $55 aagum.",
+     "quote": "Pedicure | 1 hour | $55",
+     "title": "Services and prices"
+    }
+   ]
+  }
+ ]
+}

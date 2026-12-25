@@ -1,0 +1,5 @@
+This is the public copy of the sample: the code and its guides, made from a private working repository.
+Left out: BRIEF.md, CLAUDE.md, HANDOFF-history.md, HANDOFF.md, INTERVIEW.md, SPEC.md, scripts/make-public-copy.ts, test/unit/public-copy.test.ts, .claude/, .github/, design/, docs/video/, research/, video/.
+Comments that say "SPEC", "research/", "design/" or "sample 1" to "sample 4" point to notes and projects that are not in this copy.
+In wrangler.jsonc, NOT-MADE-YET stands where your own account id and database id go.
+Tests that check what was left out are skipped while this file is here.

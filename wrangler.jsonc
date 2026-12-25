@@ -1,0 +1,93 @@
+// Booking assistant that hands over to your staff (sample project, made-up data).
+// The top level is the local copy: its database id is a placeholder and it has no model binding, so no test can reach the account.
+// The demo online is `env.production` below (`npm run deploy`). test/unit/live-settings.test.ts holds the two together.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "booking-assistant-local",
+  "account_id": "NOT-MADE-YET",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-26",
+  // The pages, their styles and scripts. The Worker answers every request, so each gets the headers in src/app.ts.
+  "assets": { "directory": "./src/screens", "binding": "ASSETS", "run_worker_first": true, "html_handling": "none", "not_found_handling": "none" },
+  "workers_dev": false,
+  "preview_urls": false,
+  // Off on purpose: Cloudflare's request logs hold internet addresses, and the page says what is kept (SPEC 4.9).
+  "observability": { "enabled": false },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "booking-assistant-local", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
+  ],
+  // The business's documents are bundled as text.
+  "rules": [{ "type": "Text", "globs": ["**/*.md"], "fallthrough": true }],
+  // Every limit and switch is config. Secrets (VISITOR_SECRET, TURNSTILE_SECRET, the WHATSAPP values) are never here:
+  // locally they sit in .dev.vars, which git ignores; in the account they are set with `wrangler secret put`.
+  "vars": {
+    "SITE": "http://localhost:8787",
+    "CHAT_PROVIDER": "openai-compatible",
+    "CHAT_BASE_URL": "http://localhost:11434/v1",
+    "CHAT_MODEL": "gemma4:26b",
+    "CHAT_EXTRA": "{\"reasoning_effort\":\"none\"}",
+    "CHAT_TIMEOUT_MS": "60000",
+    // How the pages are searched: "words" here; by meaning online, with the vectors in business/osterlea/vectors.json.
+    "EMBED_PROVIDER": "words",
+    "STAFF_PAGES": "demo",
+    "BOT_CHECK": "off",
+    "ALLOWED_SITES": "",
+    "DEMO_DAILY_NEURONS": "1500",
+    "CHECK_RESERVE_NEURONS": "200",
+    "VISITOR_TYPED": "12",
+    "VISITOR_DOCUMENT_QUESTIONS": "4",
+    "MESSAGE_CHARS": "300",
+    "VISITOR_SESSIONS": "10",
+    "DAILY_ROWS_WRITTEN": "20000",
+    "VISITOR_ROWS_WRITTEN": "1500", "CHECK_ROWS_WRITTEN": "4000",
+    "VISITOR_TRANSLATIONS": "10",
+    "DESK_HOURS": "24",
+    // The connected number: answers a day for one sender and for all together, and how long its chats are kept.
+    "WA_SENDER_DAILY": "60",
+    "WA_DAILY": "300",
+    "WA_KEEP_HOURS": "24",
+    "WA_DESK": "business",
+    "WA_GRAPH_VERSION": "v27.0"
+  },
+  // Vars and bindings are not passed down to an environment, so every limit stands here again.
+  "env": {
+    "production": {
+      "name": "booking-assistant",
+      "routes": [{ "pattern": "booking-assistant.hariharanmohan.com", "custom_domain": true }],
+      // The database is in eastern North America, near most of the job posts. The Worker runs beside it, so its many small queries stay short.
+      "placement": { "region": "aws:us-east-1" },
+      "ai": { "binding": "AI", "remote": true },
+      "d1_databases": [
+        { "binding": "DB", "database_name": "booking-assistant", "database_id": "NOT-MADE-YET", "migrations_dir": "migrations" }
+      ],
+      "vars": {
+        "SITE": "https://booking-assistant.hariharanmohan.com",
+        "CHAT_PROVIDER": "workers-ai",
+        "CHAT_MODEL": "@cf/google/gemma-4-26b-a4b-it",
+        "EMBED_PROVIDER": "workers-ai",
+        "EMBED_MODEL": "@cf/baai/bge-m3",
+        "STAFF_PAGES": "demo",
+        "BOT_CHECK": "turnstile",
+        // Public: it names the bot check on the page. Its secret half is set with `wrangler secret put`.
+        "TURNSTILE_SITEKEY": "0x4AAAAAAG_9ou5TNIX9bT3f",
+        "ALLOWED_SITES": "",
+        "DEMO_DAILY_NEURONS": "1500",
+        "CHECK_RESERVE_NEURONS": "200",
+        "VISITOR_TYPED": "12",
+        "VISITOR_DOCUMENT_QUESTIONS": "4",
+        "MESSAGE_CHARS": "300",
+        "VISITOR_SESSIONS": "10",
+        "DAILY_ROWS_WRITTEN": "20000",
+        "VISITOR_ROWS_WRITTEN": "1500", "CHECK_ROWS_WRITTEN": "4000",
+        "VISITOR_TRANSLATIONS": "10",
+        "DESK_HOURS": "24",
+        // The connected number: answers a day for one sender and for all together, and how long its chats are kept.
+        "WA_SENDER_DAILY": "60",
+        "WA_DAILY": "300",
+        "WA_KEEP_HOURS": "24",
+        "WA_DESK": "business",
+        "WA_GRAPH_VERSION": "v27.0"
+      }
+    }
+  }
+}
