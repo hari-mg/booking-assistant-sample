@@ -7,7 +7,7 @@ import type { Item, Language, Out } from "../chat/types.ts";
 import { clock, longDay, money, shortDay, type BusinessWords } from "../words/format.ts";
 import { LANGUAGE_NAMES, type Phrases, type SetName } from "../words/phrases.ts";
 
-export interface Voice { set: SetName; words: Phrases; business: Business; names: Record<SetName, BusinessWords>; now: number }
+export interface Voice { set: SetName; words: Phrases; business: Business; names: Record<SetName, BusinessWords>; now: number; /** The app's own address. */ site: string }
 export interface Button { type: "reply"; reply: { id: string; title: string } }
 export interface Row { id: string; title: string; description?: string }
 export type Interactive =
@@ -72,10 +72,18 @@ function card(v: Voice, o: Extract<Out, { kind: "card" | "move_card" | "cancel_c
   return buttons(lines(w.cancelQ, listed(v, o.items), "", o.late ? after : ""), o.changeId ? [[`confirm|${o.changeId}`, w.yesCancel], keep] : ask);
 }
 
+/** What someone hears whose data is gone. It is sent and not kept, so it is no `Out`. `canceled`: how many appointments went with it. */
+export const goodbye = (w: Phrases, canceled: number): Payload[] => text(lines(canceled > 1 ? w.leaving.doneMany : canceled ? w.leaving.doneOne : w.leaving.done) + `\n\n${w.leaving.again}`);
+
 export function render(o: Out, v: Voice): Payload[] {
   const w = v.words;
   switch (o.kind) {
     case "hello": return buttons(w.hello.replace("{name}", v.business.name), [[`book|${own(v).quickService}`, own(v).quickBook], ["ask", w.ask], ["person", w.person]]);
+    case "notice": return text(`${w.leaving.notice}\n\n${w.leaving.privacy}\n${v.site.replace(/^https?:\/\//, "")}/privacy`);
+    case "leave": {
+      const goes = o.items.length ? `\n\n${w.leaving.canceled}\n${o.items.map((i) => describe(v, i)).join("\n")}` : "";
+      return buttons(`${w.leaving.question}\n\n${w.leaving.what}${goes}`, [[`erase|${o.code}`, w.leaving.erase], [`keep_data|${o.code.split(".")[1]}`, w.leaving.keep]]);
+    }
     case "services": {
       const test = v.business.rules.patchTest?.service; // booked with its color, not by itself from a list
       return rows(v, w.servicesBody, w.seeServices, [{ title: w.servicesTitle, rows: v.business.services.filter((s) => s.id !== test).map((s) => ({ id: `book|${s.id}`, title: service(v, s.id), description: `${s.minutes} ${w.minutes}, ${money(v.set, v.business.currency, s.price)}` })) }]);

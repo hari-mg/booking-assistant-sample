@@ -16,7 +16,10 @@ describe("wrangler.jsonc, production", () => {
     expect(Object.fromEntries(Object.entries(live.vars).filter(([k]) => !LIMITS.test(k)))).toEqual({
       SITE: "https://booking-assistant.hariharanmohan.com", CHAT_PROVIDER: "workers-ai", CHAT_MODEL: "@cf/google/gemma-4-26b-a4b-it",
       EMBED_PROVIDER: "workers-ai", EMBED_MODEL: "@cf/baai/bge-m3", BOT_CHECK: "turnstile", TURNSTILE_SITEKEY: expect.stringMatching(/^0x4[\w-]{15,}$/),
+      // The staff page's sign-in. In the public copy both are empty, so it has no staff page until its owner sets one up.
+      ACCESS_TEAM_DOMAIN: skip ? "" : expect.stringMatching(/^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com$/), ACCESS_AUD: skip ? "" : expect.stringMatching(/^[0-9a-f]{64}$/),
     });
+    expect(local.vars).not.toHaveProperty("ACCESS_AUD");
   });
   it("answers at the agreed address and nowhere else", () => {
     expect(live.routes).toEqual([{ pattern: "booking-assistant.hariharanmohan.com", custom_domain: true }]);

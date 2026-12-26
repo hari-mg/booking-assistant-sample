@@ -52,15 +52,13 @@ The customers followed a script, and four conversations a language is few. Each 
 
 ## What a real business still needs
 
-This is a demo, not a product to install. These parts are not built:
+This is a demo, not a product to install. [Staff sign-in](docs/whatsapp.md#let-your-staff-in) for a connected WhatsApp number works with Cloudflare's own sign-in, tried by one person. It is not in the demo, where a visitor plays both sides. These parts are not built:
 
 | Missing | Today |
 | --- | --- |
 | One shared diary for the website chat | Each web visitor gets a private copy of the salon, deleted after 24 hours without use. Only a connected WhatsApp number writes to one lasting diary |
 | A name and contact details from website customers | Not asked for. Changes and reminders reach them only in the chat, when they have it open |
-| Staff access to a real WhatsApp number's chats | Not built, so nobody would see a customer there who asks for a person |
-| Staff sign-in | The staff screens open only on a visitor's own copy. Set for a client, they refuse everyone |
-| Alerts to staff | A chat waits in the inbox until someone looks |
+| Alerts to staff | Nothing tells staff that a customer waits, so someone has to keep the staff page open |
 | Reminders on a schedule | Written and tested, but only a button sends them |
 | A link to your own calendar system | The diary here is the only one. Customers can download a calendar file |
 

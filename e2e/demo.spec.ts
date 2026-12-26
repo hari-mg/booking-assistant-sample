@@ -122,6 +122,49 @@ test("the WhatsApp view books through the adapter", async ({ page }) => {
   await expect(phone.getByText("Booked.", { exact: false })).toBeVisible();
 });
 
+test("on the phone a customer has their data deleted, and the phone keeps what it showed", async ({ page }) => {
+  await demo(page);
+  await page.getByRole("group", { name: "Where the customer writes" }).getByRole("button", { name: "WhatsApp" }).click();
+  const phone = page.getByRole("region", { name: "Phone" }), write = async (text: string) => { await phone.getByRole("textbox").fill(text); await phone.getByRole("textbox").press("Enter"); };
+  await phone.getByRole("textbox").press("Enter");
+  await expect(phone.getByText("An AI answers here", { exact: false })).toHaveCount(1);
+  expect(await phone.locator("p", { hasText: "An AI answers here" }).evaluate((p) => p.lastElementChild?.tagName)).toBe("WBR"); // a long address breaks before its "/", not inside a word
+  await phone.locator(".wb button").first().click();
+  await phone.getByRole("button", { name: "Confirm" }).click();
+  await expect(phone.getByText("Booked.", { exact: false })).toBeVisible();
+  await write("Delete my data");
+  await phone.getByRole("button", { name: "Keep my data" }).click();
+  await expect(phone.getByText("Nothing was deleted.")).toBeVisible();
+  await write("Delete my data");
+  await phone.getByRole("button", { name: "Delete it all" }).last().click();
+  await expect(phone.getByText("Your data is deleted and your appointment is canceled.", { exact: false })).toBeVisible();
+  await expect(phone.getByText("Booked.", { exact: false })).toBeVisible(); // still on their own phone
+  await expect(phone.locator(".wb button")).toHaveCount(0);
+  await write("Delete my data"); // nothing is held any more
+  await expect(phone.getByText("Your data is deleted.", { exact: false })).toBeVisible();
+  await view(page, "Activity");
+  await expect(staff(page).getByText("Deleted their data", { exact: false })).toHaveCount(1);
+  const filter = staff(page).getByRole("combobox", { name: "Chat" }); // that line has no name, and adds no empty choice
+  expect(await filter.evaluate((s: HTMLSelectElement) => [s.selectedOptions[0]!.text, [...s.options].filter((o) => !o.text).length])).toEqual(["All", 0]);
+});
+
+test("a deletion whose answer was lost is not asked for again", async ({ page }) => {
+  await demo(page);
+  await page.getByRole("group", { name: "Where the customer writes" }).getByRole("button", { name: "WhatsApp" }).click();
+  const phone = page.getByRole("region", { name: "Phone" });
+  await phone.getByRole("textbox").fill("Delete my data"); await phone.getByRole("textbox").press("Enter");
+  // Nothing was held yet, so there is nothing to delete; then a chat is opened and deleted.
+  await expect(phone.getByText("Your data is deleted.", { exact: false })).toBeVisible();
+  await phone.getByRole("textbox").fill("My appointments"); await phone.getByRole("textbox").press("Enter");
+  await expect(phone.getByText("An AI answers here", { exact: false })).toBeVisible();
+  await phone.getByRole("textbox").fill("Delete my data"); await phone.getByRole("textbox").press("Enter");
+  await page.route("**/api/phone", async (r) => { if (r.request().method() !== "POST") return r.continue(); await r.fetch(); await r.abort(); });
+  await phone.getByRole("button", { name: "Delete it all" }).click();
+  await expect(phone.getByText("Reading your message")).toHaveCount(0);
+  await expect(phone.getByRole("button", { name: "Try again" })).toHaveCount(0);
+  await expect(phone.locator(".wb button")).toHaveCount(0);
+});
+
 test("another language changes the chat's words and its direction", async ({ page }) => {
   await demo(page);
   const lang = page.getByRole("combobox", { name: "Customer's language" });
@@ -162,8 +205,8 @@ test("the case study is one press away on every page, and Back returns to the sa
   const link = page.getByRole("navigation", { name: "Pages" }).getByRole("link", { name: "Case study" });
   for (const at of ["/", "/#report", "/#how"]) {
     await page.goto(at);
-    if (narrow(page)) await page.locator("summary[aria-label=Menu]").click();
-    await expect(link).toBeVisible();
+    // The page changes a moment after its address does, and that closes the menu: a test can press in between, a person can't.
+    await expect(async () => { if (narrow(page) && !(await link.isVisible())) await page.locator("summary[aria-label=Menu]").click(); await expect(link).toBeVisible({ timeout: 500 }); }).toPass();
     await expect(link).toHaveAttribute("href", url);
   }
   await link.click();

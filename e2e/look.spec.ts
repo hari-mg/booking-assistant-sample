@@ -2,23 +2,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { bookOne, chat, demo, staff, toCard, view } from "./helpers.ts";
-import { nativeArrows, tight, type Least } from "./room.ts";
+import { measure, NOT_OURS, ONE_EACH, ROOMY, roomy, SHOTS, WIDTHS } from "./measure.ts";
 
-const SHOTS = process.env.SHOTS ?? "review-shots/app";
-/** Room inside every control is a strict rule. Sides, then top and bottom, in px as seen. */
-const ROOM: Least = [
-  ["select", 12, 6], [".n", 4, 4], [".tiny", 3, 1], [".ap", 5, 4], [".days button", 4, 6],
-  ["button, summary", 8, 6], [".card, .pair, .me, .out, .pl2 p.it, .turn.dana p, blockquote, .paused, .req, .panel, .note, .team li, .lanes li, .off span", 8, 6],
-];
-const roomy = async (page: Page, path: string) => {
-  await page.mouse.move(0, 0); // no button looks different because the mouse is on it
-  return { native: await nativeArrows(page), tight: await tight(page, () => page.screenshot({ path }), ROOM) };
-};
-const ROOMY = { native: [], tight: [] };
-
-const WIDTHS = [[390, 844], [768, 1024], [1024, 768], [1280, 800], [1440, 900], [1920, 1080]] as const;
-/** In Safari's engine one width for each of the three layouts, to keep the run short. All six passed there on 2026-12-25. */
-const ONE_EACH = new Set<number>([390, 1024, 1280]);
 /** Puts a reply the server gives only when a budget runs out under the chat that is there. */
 async function told(page: Page, key: string, hours = 0): Promise<void> {
   await page.route("**/api/chat*", async (route) => {
@@ -37,6 +22,18 @@ async function toNina(p: Page): Promise<void> {
   await view(p, "Inbox");
   await staff(p).locator(".chats button", { hasText: "Nina" }).click();
   await expect(staff(p).getByRole("heading", { name: /^Nina/ })).toBeVisible();
+}
+/** On the phone: an appointment, and then "Delete my data". */
+async function wantsOut(p: Page) {
+  await p.getByRole("button", { name: "WhatsApp" }).click();
+  const f = p.getByRole("region", { name: "Phone" });
+  await f.getByRole("textbox").press("Enter");
+  await f.locator(".wb button").first().click();
+  await f.getByRole("button", { name: "Confirm" }).click();
+  await expect(f.getByText("Booked.", { exact: false })).toBeVisible();
+  await f.getByRole("textbox").fill("Delete my data"); await f.getByRole("textbox").press("Enter");
+  await expect(f.getByText("This will be canceled:", { exact: false })).toBeVisible();
+  return f;
 }
 const STATES: Record<string, (page: Page) => Promise<void>> = {
   start: async () => {},
@@ -66,23 +63,11 @@ const STATES: Record<string, (page: Page) => Promise<void>> = {
   report: async (p) => { await p.goto("/#report"); },
   reportend: async (p) => { await p.goto("/#report"); await expect(p.locator(".missed")).toBeAttached(); await p.evaluate(() => [...document.querySelectorAll(".body > div")].at(-1)!.scrollIntoView({ block: "end" })); },
   how: async (p) => { await p.goto("/#how"); },
+  privacy: async (p) => { await p.goto("/privacy"); await expect(p.getByRole("heading", { name: "Privacy", exact: true })).toBeVisible(); },
+  privacyend: async (p) => { await p.goto("/privacy"); await p.evaluate(() => [...document.querySelectorAll(".body > *")].at(-1)!.scrollIntoView({ block: "end" })); },
+  leaving: async (p) => { const f = await wantsOut(p); await expect(f.getByRole("button", { name: "Delete it all" })).toBeVisible(); },
+  left: async (p) => { const f = await wantsOut(p); await f.getByRole("button", { name: "Delete it all" }).click(); await expect(f.getByText("Your data is deleted", { exact: false })).toBeVisible(); },
 };
-
-/** Safari's engine only: the style Playwright adds for its picture, which our policy refuses, and requests cut off because the test left the page. */
-const NOT_OURS = /^(Refused to apply a stylesheet because its hash|Error$|TypeError: Load failed$)/;
-
-async function measure(page: Page) {
-  return page.evaluate(() => {
-    const visible = (e: Element) => (e as HTMLElement).checkVisibility({ visibilityProperty: true }) && e.getBoundingClientRect().width > 2;
-    const all = [...document.querySelectorAll("#app *")].filter((e) => !e.closest("svg,.sr") && visible(e));
-    return {
-      wide: document.documentElement.scrollWidth > innerWidth,
-      out: all.filter((e) => { const r = e.getBoundingClientRect(); return r.right > innerWidth + 1 || r.left < -1; }).map((e) => `${e.tagName}.${e.className}`).slice(0, 4),
-      small: all.filter((e) => e.matches("button,select,summary,input,.menu a") && !e.matches(".ap") && e.getBoundingClientRect().height < 43.5).map((e) => (e.textContent || e.getAttribute("aria-label") || e.tagName).slice(0, 20)),
-      clipped: all.filter((e) => e.matches("button,a,h1,h2,h3,h4,b,li,p") && !e.matches(".ap,.tiny,.short") && e.clientWidth && e.scrollWidth > e.clientWidth + 2).map((e) => e.textContent!.slice(0, 24)),
-    };
-  });
-}
 
 // Rarely, Safari's engine shows no sign of a press the test made. A failed test prints what the page was sent, to tell a lost press from a slow reply.
 const KINDS = ["pointerdown", "pointerup", "click", "keydown", "submit", "blur"];

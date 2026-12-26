@@ -52,6 +52,33 @@ async function counts(db: D1Database, id: string): Promise<[string, number][]> {
 export async function forget(db: D1Database, desk: string, id: string): Promise<void> {
   await db.prepare("DELETE FROM wa_seen WHERE desk = ? AND id = ?").bind(desk, id).run();
 }
+/** Everything of one customer goes at once, or nothing does (SPEC 4.12): the database lets go of their rows only, and only inside this transaction.
+ *  `changes`: how many of theirs were done when they were asked. One more since, and nothing is deleted: they were not shown it.
+ *  `left`: when, under a code made from their id, so that a message they wrote before it and that comes late does not bring them back.
+ *  What is left besides is one line without a name. True when this call deleted them. */
+export async function erase(db: D1Database, desk: string, customer: string, changes: number, sentence: string, now: number, left: { code: string; at: number }): Promise<boolean> {
+  const them = "(SELECT customer FROM leaving WHERE desk = ?1)", tasks = `(SELECT id FROM tasks WHERE desk = ?1 AND scope IN ${them})`, theirs = `(SELECT id FROM changes WHERE desk = ?1 AND task IN ${tasks})`, chats = `(SELECT id FROM chats WHERE desk = ?1 AND customer IN ${them})`;
+  const gone = (table: string, which: string) => db.prepare(`DELETE FROM ${table} WHERE ${which}`).bind(desk);
+  const done = await db.batch([
+    db.prepare(`INSERT INTO leaving (desk, customer) SELECT ?1, ?2 WHERE EXISTS (SELECT 1 FROM customers WHERE desk = ?1 AND id = ?2)
+      AND (SELECT COUNT(*) FROM changes c JOIN tasks t ON t.id = c.task WHERE t.desk = ?1 AND t.scope = ?2 AND c.state = 'done') = ?3`).bind(desk, customer, changes),
+    // Before the deletes, so its number is higher than any staff's page has seen, and the page looks again.
+    db.prepare(`INSERT INTO log (desk, time_utc, who, what, sentence) SELECT ?1, ?2, 'customer', 'chat', ?3 WHERE EXISTS ${them}`).bind(desk, now, sentence),
+    db.prepare(`INSERT INTO wa_seen (desk, id, at) SELECT ?1, 'left:' || ?2, ?3 WHERE EXISTS ${them} ON CONFLICT DO UPDATE SET at = excluded.at`).bind(desk, left.code, left.at),
+    // Whoever proved one of these appointments (4.4) has the id in their own chat, and wrong tries were counted under its reference.
+    db.prepare(`UPDATE chats SET state = replace(state, ?2, '""') WHERE desk = ?1 AND EXISTS ${them} AND instr(state, ?2) > 0`).bind(desk, JSON.stringify(customer)),
+    db.prepare(`DELETE FROM counters WHERE who = ?1 AND what IN (SELECT 'miss:' || rec FROM records WHERE desk = ?1 AND kind = 'booking' AND field = 'customer' AND value IN ${them})`).bind(desk),
+    gone("reminders", `desk = ?1 AND ref IN (SELECT rec FROM records WHERE desk = ?1 AND kind = 'booking' AND field = 'customer' AND value IN ${them})`),
+    gone("log", `desk = ?1 AND (record IN ${them} OR task IN ${tasks})`),
+    gone("chat_requests", `desk = ?1 AND (chat IN ${chats} OR change_id IN ${theirs})`),
+    gone("records", `desk = ?1 AND change_id IN ${theirs}`),
+    gone("change_checks", `change_id IN ${theirs}`), gone("change_writes", `change_id IN ${theirs}`), gone("changes", `desk = ?1 AND task IN ${tasks}`),
+    gone("wa_sent", `desk = ?1 AND chat IN ${chats}`), gone("messages", `desk = ?1 AND chat IN ${chats}`), gone("chats", `desk = ?1 AND customer IN ${them}`),
+    gone("chat_notices", `desk = ?1 AND customer IN ${them}`), gone("customers", `desk = ?1 AND id IN ${them}`), gone("tasks", `desk = ?1 AND scope IN ${them}`),
+    gone("leaving", "desk = ?1"),
+  ]);
+  return done[0]!.meta.changes > 0;
+}
 /** Deletes every row of the desks that closed longest ago. The database refuses it for a desk that is still live. */
 export async function sweep(db: D1Database, now: number, most: number): Promise<number> {
   const { results } = await db.prepare("SELECT id FROM desks WHERE expires_at <= ? ORDER BY expires_at LIMIT ?").bind(now, most).all<{ id: string }>();

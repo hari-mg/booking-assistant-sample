@@ -2,7 +2,7 @@
 // The model has no way to write: a booking is written only by `confirm`, on a tap or on a word from the yes list while the card is the last message.
 import { bookingFrom, contextOf, type Booking, type Ctx } from "../booking/diary.ts";
 import { LANGUAGES } from "./types.ts";
-import { request, type Ask } from "../booking/request.ts";
+import { LIMITS, request, type Ask } from "../booking/request.ts";
 import { eachFreeTime, freeTimes, keepsApart, patchTestNeed, whoDecides, type Slot } from "../booking/rules.ts";
 import { addDays, realDate, toLocal, toUtc } from "../booking/time.ts";
 import { bookingTools } from "../booking/tools.ts";
@@ -10,18 +10,17 @@ import type { Business } from "../booking/business.ts";
 import { chooseAnother, confirm } from "../channels/customer.ts";
 import { dayUtc, give, take, used } from "../shared/limits.ts";
 import type { Write } from "../shared/approvals.ts";
-import { entry } from "../shared/log.ts";
 import { answerPrompt, checkAnswer, type Finder } from "./answer.ts";
 import { ask, ESTIMATE, type Budget } from "./model.ts";
 import { addMessage, callStaff, chatOf, freshState, lastOf, openChatOf, saveState, type Chat, type OpenCard } from "./store.ts";
 import { parseStep, understandPrompt, type Step } from "./understand.ts";
-import { isPerson, isYes, lettersOf } from "./words.ts";
+import { isPerson, isYes, languageAsked, lettersAsked, lettersOf, onlyHello, tooShortToTell } from "./words.ts";
 import type { Channel, Input, Item, Language, Out, Say } from "./types.ts";
 
 /** `visitor`: whose daily limits these are, so a fresh desk does not bring fresh ones. Without it, the desk's.
  *  `address`: the same visitor by address alone, so a new browser name does not bring fresh ones either.
  *  `had`: whether the customer had a message when they wrote this one. Only a channel where messages travel needs to say. */
-export interface Deps extends Budget { business: Business; find: Finder; limits: { typed: number; documentQuestions: number; chars: number; dayNeurons: number; translations?: number }; visitor?: string; address?: string; had?: (chat: string, seq: number) => Promise<boolean> }
+export interface Deps extends Budget { business: Business; find: Finder; limits: { typed: number; documentQuestions: number; chars: number; dayNeurons: number; translations?: number }; visitor?: string; address?: string; had?: (chat: string, seq: number) => Promise<boolean>; /** The name of the staff member who pressed, when they signed in. */ staff?: string }
 /** Several people can share one address, so it gets this many visitors' worth. */
 export const SHARED = 3;
 /** Messages to staff never count toward the visitor's typed messages; this is their own limit (SPEC 4.5). */
@@ -44,30 +43,34 @@ const SAVED: Record<string, Extract<Out, { kind: "answer" }>["parts"]> = {
 const say = (key: Say, hours?: number): Out => ({ kind: "say", key, ...(hours ? { hours } : {}) });
 const newRef = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), (n) => "ABCDEFGHJKMNPQRSTUVWXYZ23456789"[n % 31]).join("");
 
-export async function openChat(d: Deps, who: { desk: string; customer: string; channel: Channel; language?: Language }, now: number): Promise<{ chat: string; out: Out[] }> {
+export async function openChat(d: Deps, who: { desk: string; customer: string; channel: Channel; language?: Language; quiet?: boolean }, now: number): Promise<{ chat: string; out: Out[] }> {
   const open = await openChatOf(d.db, who.desk, who.customer, who.channel);
   if (open) return { chat: open.id, out: [] };
-  const id = crypto.randomUUID(), hello: Out = { kind: "hello" };
+  const id = crypto.randomUUID();
+  // On WhatsApp nothing around the chat says who answers, so its first message does. `quiet`: no greeting, for someone who came to delete their data.
+  const first: Out[] = [...(who.channel === "wa" ? [{ kind: "notice" } as const] : []), ...(who.quiet ? [] : [{ kind: "hello" } as const])];
   // Two opens at once: the database lets one through, and the other takes that one.
-  const made = await d.db.prepare("INSERT OR IGNORE INTO chats (id, desk, customer, channel, status, state, created_at, last_at) VALUES (?, ?, ?, ?, 'assistant', ?, ?, ?)").bind(id, who.desk, who.customer, who.channel, JSON.stringify(freshState(who.language ?? "en")), now, now).run();
-  if (!made.meta.changes) return { chat: (await openChatOf(d.db, who.desk, who.customer, who.channel))!.id, out: [] };
-  await addMessage(d.db, who.desk, id, "assistant", { out: hello }, now).run();
-  return { chat: id, out: [hello, ...(await deliver(d, who.desk, now, id))] };
+  const made = await d.db.prepare("INSERT OR IGNORE INTO chats (id, desk, customer, channel, status, state, created_at, last_at) SELECT ?1, ?2, ?3, ?4, 'assistant', ?5, ?6, ?6 WHERE ?4 <> 'wa' OR EXISTS (SELECT 1 FROM customers WHERE desk = ?2 AND id = ?3)").bind(id, who.desk, who.customer, who.channel, JSON.stringify(freshState(who.language ?? "en")), now).run();
+  // Nor for someone on WhatsApp who had their data deleted in this very moment: then there is no chat, and nothing is written in it.
+  if (!made.meta.changes) return { chat: (await openChatOf(d.db, who.desk, who.customer, who.channel))?.id ?? id, out: [] };
+  await d.db.batch(first.map((out) => addMessage(d.db, who.desk, id, "assistant", { out }, now)));
+  return { chat: id, out: [...first, ...(await deliver(d, who.desk, now, id))] };
 }
 
-/** `called`: why this turn called a person. `unsent`: the message was not passed to anyone. */
-interface Turn { d: Deps; chat: Chat; now: number; english?: string; untranslated?: "budget" | "failed"; called?: string; unsent?: boolean }
+/** `called`: why this turn called a person. `unsent`: the message was not passed to anyone. `greeted`: our greeting goes out with this turn's answer. */
+interface Turn { /** The chat was deleted while the model was answering. */ gone?: boolean; d: Deps; chat: Chat; now: number; english?: string; untranslated?: "budget" | "failed"; called?: string; unsent?: boolean; greeted?: boolean }
 
-export async function receive(d: Deps, at: { desk: string; chat: string }, input: Input, now: number): Promise<Out[]> {
+export async function receive(d: Deps, at: { desk: string; chat: string; greeted?: boolean }, input: Input, now: number): Promise<Out[]> {
   const chat = await chatOf(d.db, at.desk, at.chat);
   if (!chat) return [];
-  const t: Turn = { d, chat, now };
+  const t: Turn = { d, chat, now, greeted: at.greeted };
   const out = chat.status === "closed" ? [say("closed")] : input.kind === "text" ? await typed(t, input.text.trim()) : input.kind === "tap" ? await tapped(t, input.action, input.value ?? "") : chat.status === "staff" ? [] : [say("cant_read"), say("offer_person")];
+  if (t.gone) return []; // nothing of it is written again
   await d.db.batch([
     ...(t.unsent ? [] : [addMessage(d.db, at.desk, at.chat, "customer", input.kind === "text" ? { text: input.text.slice(0, d.limits.chars), english: t.english, untranslated: t.untranslated } : { input }, now)]),
     ...out.map((o) => addMessage(d.db, at.desk, at.chat, "assistant", { out: o }, now)),
     saveState(d.db, t.chat, now),
-    ...(t.called ? [callStaff(d.db, t.chat, t.called), entry(d.db, { desk: at.desk, who: t.called === "asked" ? "customer" : "agent", what: "chat", sentence: t.called === "asked" ? "Asked for a person" : "Called a person", record: t.chat.customer }, now)] : []),
+    ...(t.called ? [callStaff(d.db, t.chat, t.called, now), d.db.prepare("INSERT INTO log (desk, time_utc, who, what, sentence, record) SELECT ?1, ?2, ?3, 'chat', ?4, customer FROM chats WHERE id = ?5 AND desk = ?1").bind(at.desk, now, t.called === "asked" ? "customer" : "agent", t.called === "asked" ? "Asked for a person" : "Called a person", at.chat)] : []),
   ]);
   return [...out, ...(await deliver(d, at.desk, now, at.chat))];
 }
@@ -75,38 +78,41 @@ export async function receive(d: Deps, at: { desk: string; chat: string }, input
 /** A model call takes seconds. The chat is read again before its reply is used; false when staff took over or closed it meanwhile. */
 async function reread(t: Turn): Promise<boolean> {
   const before = t.chat.status;
-  t.chat = (await chatOf(t.d.db, t.chat.desk, t.chat.id))!;
+  const chat = await chatOf(t.d.db, t.chat.desk, t.chat.id);
+  if (!chat) { t.gone = true; return false; }
+  t.chat = chat;
   return t.chat.status === before || (t.chat.status !== "staff" && t.chat.status !== "closed");
 }
 
 /** The outcome of each late request goes once to the chat that sent it, however it came about (SPEC 4.2): staff's answer, or the time going
  *  to someone else. Returns what went to the chat `for_`. A customer with no open chat is told when they next write. */
 export async function deliver(d: Deps, desk: string, now: number, for_?: string): Promise<Out[]> {
-  const { results } = await d.db.prepare(
+  type Asked = { id: string; chat: string; tool: string; state: string; customer: string; channel: Channel };
+  const [requests, notices] = await d.db.batch([d.db.prepare(
     `SELECT r.change_id AS id, r.chat AS chat, c.tool AS tool, c.state AS state, k.scope AS customer, h.channel AS channel FROM chat_requests r
      JOIN changes c ON c.id = r.change_id AND c.desk = r.desk JOIN tasks k ON k.id = c.task AND k.desk = c.desk JOIN chats h ON h.id = r.chat AND h.desk = r.desk
      WHERE r.desk = ? AND r.told = 0 AND c.state NOT IN ('waiting', 'approved')`,
-  ).bind(desk).all<{ id: string; chat: string; tool: string; state: string; customer: string; channel: Channel }>();
+  ).bind(desk), d.db.prepare("SELECT seq, customer, out FROM chat_notices WHERE desk = ? AND told = 0 ORDER BY seq").bind(desk)]);
   const mine: Out[] = [];
-  for (const r of results) {
+  for (const r of requests!.results as Asked[]) {
     const asked = await chatOf(d.db, desk, r.chat);
     const to = asked && asked.status !== "closed" ? asked : ((await openChatOf(d.db, desk, r.customer, r.channel)) ?? (await openChatOf(d.db, desk, r.customer)));
     if (!to) continue;
-    if (!(await d.db.prepare("UPDATE chat_requests SET told = 1 WHERE change_id = ? AND told = 0").bind(r.id).run()).meta.changes) continue;
-    const out = await outcome({ d, chat: to, now }, r);
-    if (!out.length) continue;
-    await d.db.batch(out.map((o) => addMessage(d.db, desk, to.id, "assistant", { out: o }, now)));
-    if (to.id === for_) mine.push(...out);
+    const out = await outcome({ d, chat: to, now }, r), seen = d.db.prepare("UPDATE chat_requests SET told = 1 WHERE change_id = ? AND told = 0").bind(r.id);
+    if ((await once(d.db, desk, to.id, out, now, "SELECT 1 FROM chat_requests WHERE change_id = ? AND told = 0", r.id, seen)) && to.id === for_) mine.push(...out);
   }
-  const held = await d.db.prepare("SELECT seq, customer, out FROM chat_notices WHERE desk = ? AND told = 0 ORDER BY seq").bind(desk).all<{ seq: number; customer: string; out: string }>();
-  for (const n of held.results) {
+  for (const n of notices!.results as { seq: number; customer: string; out: string }[]) {
     const to = await openChatOf(d.db, desk, n.customer);
-    if (!to || !(await d.db.prepare("UPDATE chat_notices SET told = 1 WHERE seq = ? AND told = 0").bind(n.seq).run()).meta.changes) continue;
-    const out = JSON.parse(n.out) as Out;
-    await addMessage(d.db, desk, to.id, "assistant", { out }, now).run();
-    if (to.id === for_) mine.push(out);
+    if (!to) continue;
+    const out = JSON.parse(n.out) as Out, seen = d.db.prepare("UPDATE chat_notices SET told = 1 WHERE seq = ? AND told = 0").bind(n.seq);
+    if ((await once(d.db, desk, to.id, [out], now, "SELECT 1 FROM chat_notices WHERE seq = ? AND told = 0", n.seq, seen)) && to.id === for_) mine.push(out);
   }
   return mine;
+}
+/** The messages and the mark that they were said, together or not at all: a stop in between can't lose them, and of two requests only one writes them. True when it was this one. */
+async function once(db: D1Database, desk: string, chat: string, out: Out[], now: number, untold: string, key: string | number, seen: D1PreparedStatement): Promise<boolean> {
+  const all = out.map((o) => db.prepare(`INSERT INTO messages (desk, chat, at, who, body) SELECT ?, ?, ?, 'assistant', ? WHERE EXISTS (${untold})`).bind(desk, chat, now, JSON.stringify({ out: o }), key));
+  return !!(await db.batch([...all, seen])).at(-1)!.meta.changes;
 }
 /** What to say about a request. It only says: whatever the customer has open in the chat stays as it was. */
 async function outcome(t: Turn, r: { id: string; tool: string; state: string }): Promise<Out[]> {
@@ -129,6 +135,7 @@ async function outcome(t: Turn, r: { id: string; tool: string; state: string }):
 
 // ---------------------------------------------------------------- typed messages
 
+const OPEN = new Set<Out["kind"]>(["services", "ask", "times", "days", "card", "move_card", "cancel_card", "mine"]);
 async function typed(t: Turn, text: string): Promise<Out[]> {
   const { d, chat, now } = t, s = chat.state;
   if (!text) { t.unsent = true; return []; }
@@ -143,6 +150,14 @@ async function typed(t: Turn, text: string): Promise<Out[]> {
   }
   const toStaff = chat.status !== "assistant";
   if (isPerson(text) && chat.status !== "staff") return person(t, "asked");
+  const speak = languageAsked(text), spoken = speak && speak !== "ask" ? { language: speak, letters: lettersAsked(text), languageSet: true } : null;
+  if (speak && chat.status !== "staff") {
+    if (!spoken) return [{ kind: "pick_language" }];
+    Object.assign(s, spoken);
+    if (t.greeted) return [];
+    const last = await lastOf(d.db, chat.desk, chat.id), open = last && now - last.at < LIMITS.cardMinutes * 60 ? last.out : undefined; // what they were in the middle of is shown again in that language, while a card would still hold
+    return [open && (OPEN.has(open.kind) || (s.proving && open.kind === "say" && open.key === "ask_proof")) ? open : { kind: "hello" }];
+  }
   const counter = toStaff ? { what: "to_staff", max: TO_STAFF } : { what: "typed", max: d.limits.typed };
   if (!(await count(t, counter.what, counter.max))) {
     t.unsent = chat.status === "staff";
@@ -153,6 +168,7 @@ async function typed(t: Turn, text: string): Promise<Out[]> {
     if (r && r !== "failed") t.english = r.text.trim();
     else t.untranslated = r === null ? "budget" : "failed";
     if (r) await reread(t);
+    if (spoken) Object.assign(t.chat.state, spoken); // staff's replies are put into it
     return [];
   }
   if (s.proving) { // matched by code: a phone number or an email never goes to a model
@@ -168,19 +184,19 @@ async function typed(t: Turn, text: string): Promise<Out[]> {
     const paused = say("paused", Math.ceil((86_400 - (now % 86_400)) / 3600));
     return chat.channel === "wa" && !s.languageSet ? [{ kind: "pick_language" }, paused] : [paused];
   }
-  const step = r === "failed" ? null : parseStep(r.text, d.business, toLocal(d.business.zone, now).date);
+  const step = r === "failed" ? null : parseStep(r.text, d.business, toLocal(d.business.zone, now).date, text);
   t.english = step?.english;
   if (!(await reread(t))) return [];
   if (!step) return miss(t, "not_understood");
   if (step.language === "other") return [say("languages"), say("offer_person")];
-  // The first typed message sets the language; after that only one of three words or more changes it, so "ok" does not.
-  if (!t.chat.state.languageSet || text.split(/\s+/).length >= 3) Object.assign(t.chat.state, { language: step.language, letters: lettersOf(text), languageSet: true });
+  // The first typed message sets the language, unless it is a word too short to tell; after that only one of three words or more changes it, so "ok" does not.
+  if (t.chat.state.languageSet ? text.split(/\s+/).length >= 3 : !tooShortToTell(text)) Object.assign(t.chat.state, { language: step.language, letters: lettersOf(text), languageSet: true });
   return run(t, step);
 }
 
 async function run(t: Turn, step: Step): Promise<Out[]> {
   const s = t.chat.state;
-  if (step.step === "other") return miss(t, "other");
+  if (step.step === "other") return t.greeted && onlyHello(step.english) ? [] : miss(t, "other"); // a hello is answered by the greeting
   if (step.step === "person") return person(t, "needs a person");
   if (step.step === "answer") return question(t, step.english);
   s.last = { step: step.step, service: step.service, staff: step.staff, date: step.date, earliest: step.earliest, latest: step.latest };

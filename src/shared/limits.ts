@@ -38,11 +38,13 @@ export function lineOf(ip: string): string {
   const all = tail === undefined ? left : [...left, ...Array<string>(Math.max(0, 8 - left.length - right.length)).fill("0"), ...right];
   return all.slice(0, 4).map((x) => x.replace(/^0+(?=.)/, "")).join(":");
 }
-/** A keyed fingerprint of address and browser, new each day. The address itself is never stored. */
-export async function visitorKey(ip: string, userAgent: string, day: string, secret: string): Promise<string> {
+/** A keyed fingerprint: the same text gives the same code, and without the secret nobody can tell which text it was. */
+export async function coded(text: string, secret: string): Promise<string> {
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  return hex(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${day}|${ip}|${userAgent}`))).slice(0, 32);
+  return hex(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(text))).slice(0, 32);
 }
+/** Address and browser as a code, new each day. The address itself is never stored. */
+export const visitorKey = (ip: string, userAgent: string, day: string, secret: string): Promise<string> => coded(`${day}|${ip}|${userAgent}`, secret);
 
 /** The same database, counting the rows every write costs, for the day's limit, and the queries, which the free plan holds to 50 a request (a batch is one). */
 export function metered(db: D1Database): { db: D1Database; rows(): number; queries(): number } {

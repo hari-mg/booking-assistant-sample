@@ -154,7 +154,7 @@ The same assistant, diary and rules, where your customers already write.
 
 ![The demo's phone view, a stand-in and not WhatsApp's own screen: a haircut asked for in one message, an appointment to check, and the reply buttons.](shots/whatsapp.png)
 
-Not in this demo: sending through WhatsApp itself. In a real deployment, the same code sends through your own WhatsApp Business number. The demo does have a phone view that runs the same code: press WhatsApp above the chat.
+In the demo, the phone is a stand-in. On Meta's test number, the same code has booked, moved and canceled an appointment, passed on a staff reply and sent a reminder in a real WhatsApp chat. Your own number needs its own set-up with Meta. To see the phone view, press WhatsApp above the chat.
 
 ### One line of script puts the chat on your website
 
@@ -227,7 +227,7 @@ The score stays 24, though two causes are fixed, because those conversations are
 - The free model ran on our own computer for the test.
 - The test searched the salon's pages by words. The live demo searches by meaning, which finds more: on 30 questions asked in other words than the pages use, its free model answers 22 and offers a person for most of the rest.
 - Claude ran through Claude Code, not through its paid connection for apps. The app can use that connection, but it has not been tried with a real key.
-- Nothing has been sent through WhatsApp itself, and the bot check has not been tried with the chat on another website.
+- On real WhatsApp, one person has used it, on Meta's test number. The bot check has not been tried with the chat on another website.
 - It has been used in an iPhone simulator, not on a phone in the hand, and not with a screen reader speaking.
 
 ### Who checked the languages
@@ -252,11 +252,12 @@ An example, not a quote: 300 customers a month on WhatsApp in North America, six
 
 ## What a real business still needs
 
+Staff sign-in for a connected WhatsApp number works with Cloudflare's own sign-in, tried by one person. It is not in the demo, where a visitor plays both sides.
+
 | Not built | Today |
 | --- | --- |
 | One shared diary for the website chat | Each web visitor gets a private copy of the salon. Only a connected WhatsApp number writes to one lasting diary |
 | A name and contact details from website customers | Not asked for. Changes and reminders reach them only in the chat, when they have it open |
-| Staff access to a real WhatsApp number's chats | Not built, so nobody would see a customer there who asks for a person |
-| Staff sign-in and alerts | Anyone using the demo plays both sides, on their own copy |
+| Alerts to staff | Nothing tells staff that a customer waits, so someone has to keep the staff page open |
 | Reminders on a schedule | A button sends them |
 | A link to your own calendar system | The diary here is the only one. Customers can download a calendar file |

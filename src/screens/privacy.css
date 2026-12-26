@@ -1,0 +1,13 @@
+/* What the privacy page adds to salon.css. */
+[data-page=privacy]{display:grid;height:100%;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+.todemo{display:flex;align-items:center;min-height:44px;font-weight:700}
+.keeps{border-bottom:1px solid var(--c-line)}
+.keeps li{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1.3fr);gap:4px 24px;padding:12px 0;border-top:1px solid var(--c-line)}
+.keeps+p{margin-top:12px}
+.steps{padding-inline-start:1.3em}
+.steps+p{margin-top:12px}
+.steps li{padding:3px 0 3px 4px}
+.todemo{color:inherit;text-underline-offset:3px}
+.body p+.keeps{margin-top:12px}
+.when{color:var(--c-soft)}
+@media (max-width:56.25em){[data-page=privacy] .strip{align-items:center;padding-inline-end:16px}.todemo{grid-column:2;grid-row:1/3}.keeps li{grid-template-columns:minmax(0,1fr)}}

@@ -56,7 +56,8 @@ describe("a chat on WhatsApp", () => {
     const from = sender();
     w.replies = [step({ step: "other" })];
     let sent = await say(from, text("hi"));
-    expect(sent[0]).toMatchObject({ messaging_product: "whatsapp", recipient: from, type: "interactive" }); expect(sent[0].to).toBeUndefined();
+    expect(sent.map((x) => x.type).slice(0, 2)).toEqual(["text", "interactive"]); expect(bodyOf(sent[0])).toContain("An AI answers here"); // who answers comes before the greeting (SPEC 4.12)
+    expect(sent[0]).toMatchObject({ messaging_product: "whatsapp", recipient: from }); expect(sent[0].to).toBeUndefined();
     expect(w.sent[0]!.url).toBe("https://graph.facebook.com/v27.0/P1/messages");
     expect((w.sent[0]!.init.headers as Record<string, string>).authorization).toBe("Bearer test-token");
     sent = await say(from, press("book|haircut"));
@@ -84,9 +85,45 @@ describe("a chat on WhatsApp", () => {
     await post({ messages: [{ from: "15550100999", id: `wamid.p-${crypto.randomUUID()}`, timestamp: String(NOW), ...text("person") }] }); await w.flush();
     expect(w.sent[before]!.body).toMatchObject({ to: "15550100999" });
   });
+  // What Meta really sends (seen 2026-12-26): both the phone number and the business-scoped ID. A test number's list of allowed phones holds
+  // numbers only, so an answer to the ID is refused with 131030 even for a phone on the list.
+  it("answers the phone number when Meta sends both, and still knows the customer by the ID", async () => {
+    const from = sender(), both = (more: object) => ({ from: "15550100777", ...message(from, more) });
+    const send = async (more: object) => { const before = w.sent.length; await post({ contacts: [{ profile: { name: "Nina" }, wa_id: "15550100777", user_id: from }], messages: [both(more)] }); await w.flush(); return w.sent.slice(before).map((s) => s.body); };
+    const first = await send(text("person"));
+    expect(first.length).toBeGreaterThan(0);
+    for (const s of first) { expect(s.to).toBe("15550100777"); expect(s.recipient).toBeUndefined(); }
+    expect((await db.prepare("SELECT id FROM customers").all()).results).toEqual([{ id: `wa:${from}` }]);
+    // The last message of a deletion goes the same way.
+    const asked = await send(text("Delete my data")), gone = await send(press(idFor(asked, "erase")));
+    expect(gone.length).toBeGreaterThan(0);
+    for (const s of [...asked, ...gone]) expect(s.to).toBe("15550100777");
+  });
+  it("goes back to the ID when a later message comes without the number", async () => {
+    const from = sender();
+    await post({ messages: [{ from: "15550100778", ...message(from, text("person")) }] }); await w.flush();
+    for (const s of await say(from, press("book|haircut"))) { expect(s.recipient).toBe(from); expect(s.to).toBeUndefined(); }
+  });
+  it("answers a first hello with the greeting alone", async () => {
+    const from = sender();
+    w.replies = [step({ step: "other", language: "es", english: "Hello, good morning!" }), step({ step: "other", language: "es", english: "Hello" })];
+    const first = await say(from, text("Hola, buenos días"));
+    expect(first).toHaveLength(2); expect(bodyOf(first[1])).toContain("Hola, soy el asistente"); // in the customer's language
+    expect((await say(from, text("hola"))).map(bodyOf).join(" ")).toContain("citas"); // later on it says what it can help with
+  });
+  it("a first message that asks for a language is greeted once, in it", async () => {
+    const sent = await say(sender(), text("Español por favor"));
+    expect(sent).toHaveLength(2); expect(bodyOf(sent[1])).toContain("Hola, soy el asistente");
+  });
+  it("still says what it can help with when a first message is something else", async () => {
+    w.replies = [step({ step: "other", english: "Hi, do you repair cars?" })];
+    expect((await say(sender(), text("Hi, do you repair cars?"))).map(bodyOf).join(" ")).toContain("I can help with appointments");
+  });
   it("records statuses and never moves one backwards", async () => {
+    w.outside = () => Response.json({ messages: [{ id: "wamid.known" }] }); // Meta's id is kept only as a code
     await say(sender(), text("person"));
-    const id = (await db.prepare("SELECT wamid FROM wa_sent LIMIT 1").first<{ wamid: string }>())!.wamid, now = async () => (await db.prepare("SELECT status FROM wa_sent WHERE wamid = ?").bind(id).first<{ status: string }>())!.status;
+    const id = "wamid.known", now = async () => (await db.prepare("SELECT status FROM wa_sent").first<{ status: string }>())!.status;
+    expect(JSON.stringify((await db.prepare("SELECT * FROM wa_sent").all()).results)).not.toContain(id);
     for (const [s, want] of [["delivered", "delivered"], ["read", "read"], ["delivered", "read"], ["sent", "read"], ["failed", "read"]]) { await post({ statuses: [{ id, status: s }] }); await w.flush(); expect(await now(), s).toBe(want); }
   });
   it("marks a send Meta refuses as failed, and carries on", async () => {

@@ -113,6 +113,7 @@ function move(c: Ctx, a: z.infer<typeof MOVE>, way: Way) {
   const now = a.moves.map((m) => bookingFrom(k.t, m.ref));
   if (now.some((b) => b?.status !== "booked")) return no("not_found");
   const old = now as Booking[];
+  if (old.some((b) => b.customer !== old[0]!.customer)) return no("not_found"); // a change belongs to one customer, and goes with them when they leave
   const late = allowed(c, way, old.map((b) => b.start));
   if (late) return no(late);
   const next = old.map((b, i) => ({ ...b, staff: a.moves[i]!.staff, start: a.moves[i]!.start }));

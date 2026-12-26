@@ -12,7 +12,7 @@ A "Book or ask" button appears in the bottom right corner. It opens a chat of up
 
 ![A plain website with the chat open in its corner](shots/widget.png)
 
-**Before real customers use it:** the website chat gives each visitor a private copy of the made-up salon, and no staff see those chats. One shared diary and a staff sign-in are not built. The live demo allows no other site, so try this on your own copy.
+**Before real customers use it:** the website chat gives each visitor a private copy of the made-up salon, and no staff see those chats. One shared diary for the website is not built. The [staff page](whatsapp.md#let-your-staff-in) shows only a connected WhatsApp number's chats. The live demo allows no other site, so try this on your own copy.
 
 ## Allow the site
 

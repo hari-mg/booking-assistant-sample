@@ -1,6 +1,6 @@
 // What staff do with chats (SPEC 4.5): take over, reply, hand back, close, and the diary presses whose result the customer is told.
-import { bookingFrom, contextOf, type Booking } from "../booking/diary.ts";
-import { answer, byHand } from "../channels/staff.ts";
+import { bookingFrom, contextOf, type Booking, type Ctx } from "../booking/diary.ts";
+import { answer, byHand, NOBODY } from "../channels/staff.ts";
 import type { Pressed } from "../channels/press.ts";
 import { numbersIn } from "./answer.ts";
 import { dayUtc, take } from "../shared/limits.ts";
@@ -10,16 +10,16 @@ import { addMessage, chatOf, openChatOf } from "./store.ts";
 import type { Item, Out, Status } from "./types.ts";
 
 async function move(d: Deps, at: { desk: string; chat: string }, from: Status[], to: Status, out: Out | null, now: number): Promise<boolean> {
-  const moved = await d.db.prepare(`UPDATE chats SET status = ?3, last_at = ?4 WHERE id = ?1 AND desk = ?2 AND status IN (${from.map((s) => `'${s}'`).join()})`).bind(at.chat, at.desk, to, now).run();
+  const moved = await d.db.prepare(`UPDATE chats SET status = ?3, last_at = ?4, taken_by = CASE ?3 WHEN 'staff' THEN ?5 WHEN 'assistant' THEN '' ELSE taken_by END WHERE id = ?1 AND desk = ?2 AND status IN (${from.map((s) => `'${s}'`).join()})`).bind(at.chat, at.desk, to, now, d.staff ?? "").run();
   if (!moved.meta.changes) return false;
   if (out) await addMessage(d.db, at.desk, at.chat, "assistant", { out }, now).run();
-  await noted(d.db, at, DID[to], now).run();
+  await noted(d, at, DID[to], now).run();
   return true;
 }
 const DID: Record<Status, string> = { staff: "Took over the chat", assistant: "Returned the chat to the assistant", closed: "Closed the chat", waiting: "" };
 /** A line in the log about a chat, under its customer. */
-const noted = (db: D1Database, at: { desk: string; chat: string }, sentence: string, now: number): D1PreparedStatement =>
-  db.prepare("INSERT INTO log (desk, time_utc, task, who, who_detail, what, sentence, record, detail) SELECT ?1, ?3, '', 'staff', 'Staff', 'chat', ?4, customer, '{}' FROM chats WHERE id = ?2 AND desk = ?1").bind(at.desk, at.chat, now, sentence);
+const noted = (d: Deps, at: { desk: string; chat: string }, sentence: string, now: number): D1PreparedStatement =>
+  d.db.prepare("INSERT INTO log (desk, time_utc, task, who, who_detail, what, sentence, record, detail) SELECT ?1, ?3, '', 'staff', ?5, 'chat', ?4, customer, '{}' FROM chats WHERE id = ?2 AND desk = ?1").bind(at.desk, at.chat, now, sentence, d.staff ?? NOBODY);
 // Each press says where it may start from, so of two staff pressing the same one, the first wins and the second is told (SPEC 10, F).
 export const takeOver = (d: Deps, at: { desk: string; chat: string }, now: number) => move(d, at, ["assistant", "waiting"], "staff", null, now);
 export const giveBack = (d: Deps, at: { desk: string; chat: string }, now: number) => move(d, at, ["waiting", "staff"], "assistant", { kind: "say", key: "back" }, now);
@@ -33,7 +33,7 @@ async function mayTranslate(d: Deps, desk: string, now: number): Promise<boolean
 }
 export type Replied = { sent: true } | { sent: false; warning: "numbers"; translated: string } | { sent: false; warning: "not_with_staff" };
 /** Staff write English. The customer gets it in their language; a number that changed on the way is shown to staff before anything is sent. */
-export async function reply(d: Deps, r: { desk: string; chat: string; text: string; anyway?: string }, now: number): Promise<Replied> {
+export async function reply(d: Deps, r: { desk: string; chat: string; text: string; anyway?: string; id?: string }, now: number): Promise<Replied> {
   const chat = await chatOf(d.db, r.desk, r.chat);
   if (!chat || chat.status !== "staff") return { sent: false, warning: "not_with_staff" };
   const { language, letters } = chat.state;
@@ -51,20 +51,18 @@ export async function reply(d: Deps, r: { desk: string; chat: string; text: stri
   }
   if ((await chatOf(d.db, r.desk, r.chat))?.status !== "staff") return { sent: false, warning: "not_with_staff" }; // closed while translating
   await d.db.batch([
-    addMessage(d.db, r.desk, r.chat, "staff", { text, english: r.text }, now),
+    addMessage(d.db, r.desk, r.chat, "staff", { text, english: r.text, ...(d.staff ? { by: d.staff } : {}), ...(r.id ? { id: r.id } : {}) }, now),
     ...(translated ? [] : [addMessage(d.db, r.desk, r.chat, "assistant", { out: { kind: "say", key: "not_translated" } }, now)]),
     d.db.prepare("UPDATE chats SET last_at = ?3 WHERE id = ?1 AND desk = ?2").bind(r.chat, r.desk, now),
-    noted(d.db, r, "Replied", now),
+    noted(d, r, "Replied", now),
   ]);
   return { sent: true };
 }
 
 // ---------------------------------------------------------------- the diary
 
-const diary = async (d: Deps, desk: string, now: number): Promise<Booking[]> => {
-  const c = await contextOf(d.db, d.business, desk, "", now);
-  return c.refs.map((x) => bookingFrom(c.records, x)).filter((x) => x !== null);
-};
+const bookingsIn = (c: Ctx): Booking[] => c.refs.map((x) => bookingFrom(c.records, x)).filter((x) => x !== null);
+const diary = async (d: Deps, desk: string, now: number): Promise<Booking[]> => bookingsIn(await contextOf(d.db, d.business, desk, "", now));
 const item = (b: Booking): Item => ({ ref: b.ref, service: b.service, staff: b.staff, start: b.start });
 /** Tells each customer what a staff press changed about their appointments, in their open chat. */
 async function tell(d: Deps, desk: string, before: Booking[], now: number): Promise<void> {
@@ -80,23 +78,26 @@ async function tell(d: Deps, desk: string, before: Booking[], now: number): Prom
       const what = status === "cancelled" ? "cancelled_by_staff" : "moved_by_staff";
       if (!items.length) continue;
       const out: Out = { kind: "done", what, items };
-      await (chat ? addMessage(d.db, desk, chat.id, "assistant", { out }, now) : d.db.prepare("INSERT INTO chat_notices (desk, customer, out) VALUES (?, ?, ?)").bind(desk, customer, JSON.stringify(out))).run();
+      await (chat ? addMessage(d.db, desk, chat.id, "assistant", { out }, now) : d.db.prepare("INSERT INTO chat_notices (desk, customer, out) SELECT ?1, ?2, ?3 WHERE ?2 NOT LIKE 'wa:%' OR EXISTS (SELECT 1 FROM tasks WHERE desk = ?1 AND scope = ?2)").bind(desk, customer, JSON.stringify(out))).run();
     }
   }
 }
 
+type Told = Pressed & { more?: true };
 /** Staff agree or decline a late request. The customer is told in the chat that asked. */
-export async function answerRequest(d: Deps, r: { desk: string; changeId: string; agree: boolean }, now: number): Promise<Pressed> {
-  const out = await answer(d.db, d.business, r, now);
-  await deliver(d, r.desk, now);
-  return out;
+export async function answerRequest(d: Deps, r: { desk: string; changeId: string; agree: boolean }, now: number): Promise<Told> {
+  const out = await answer(d.db, d.business, { ...r, by: d.staff }, now);
+  return { ...out, ...(await told(d, r.desk, now)) };
+}
+/** Telling customers comes after the change is saved, so a failure here is no failure of the press. `more`: some are still to be told, in a request of its own. */
+async function told(d: Deps, desk: string, now: number): Promise<{ more?: true }> {
+  try { await deliver(d, desk, now); return {}; } catch (e) { console.error("customers still to be told", String(e).slice(0, 200)); return { more: true }; }
 }
 
 /** A change by hand in the staff diary. */
-export async function staffChange(d: Deps, r: { desk: string; tool: string; args: unknown }, now: number): Promise<Pressed> {
-  const before = await diary(d, r.desk, now);
-  const out = await byHand(d.db, d.business, r, now);
+export async function staffChange(d: Deps, r: { desk: string; tool: string; args: unknown }, now: number): Promise<Told> {
+  const c = await contextOf(d.db, d.business, r.desk, "", now), before = bookingsIn(c);
+  const out = await byHand(d.db, d.business, { ...r, by: d.staff }, now, c);
   if (out.ok) await tell(d, r.desk, before, now);
-  await deliver(d, r.desk, now); // a waiting request may have gone out of date
-  return out;
+  return { ...out, ...(await told(d, r.desk, now)) }; // a waiting request may have gone out of date
 }

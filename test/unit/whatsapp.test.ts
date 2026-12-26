@@ -25,7 +25,7 @@ const msg = (more: object) => ({ from: "15550100123", from_user_id: "US.abc123",
 
 describe("what comes in", () => {
   const one = (more: object) => parseWebhook(envelope({ contacts: [{ profile: { name: "Nina" }, user_id: "US.abc123" }], messages: [msg(more)] }), "P1");
-  it("reads a text", () => expect(one({ type: "text", text: { body: "hi" } }).messages).toEqual([{ id: "wamid.1", from: "US.abc123", phone: "15550100123", name: "Nina", at: 1749416383, input: { kind: "text", text: "hi" } }]));
+  it("reads a text", () => expect(one({ type: "text", text: { body: "hi" } }).messages).toEqual([{ id: "wamid.1", from: "US.abc123", phone: "15550100123", address: "15550100123", name: "Nina", at: 1749416383, input: { kind: "text", text: "hi" } }]));
   it("reads a reply button and a list row as taps", () => {
     expect(one({ type: "interactive", interactive: { type: "button_reply", button_reply: { id: "time|dana|1800000000", title: "3:00 pm" } } }).messages[0]!.input).toEqual({ kind: "tap", action: "time", value: "dana|1800000000" });
     expect(one({ type: "interactive", interactive: { type: "list_reply", list_reply: { id: "book|haircut", title: "Haircut" } } }).messages[0]!.input).toEqual({ kind: "tap", action: "book", value: "haircut" });
@@ -40,7 +40,7 @@ describe("what comes in", () => {
   });
   it("uses the phone number only when there is no business-scoped ID", () => {
     expect(parseWebhook(envelope({ messages: [{ from: "15550100123", id: "w2", timestamp: "1", type: "text", text: { body: "x" } }] }), "P1").messages[0]!.from).toBe("15550100123");
-    expect(parseWebhook(envelope({ messages: [{ from_user_id: "US.zz", id: "w3", timestamp: "1", type: "text", text: { body: "x" } }] }), "P1").messages[0]).toMatchObject({ from: "US.zz", phone: "" });
+    expect(parseWebhook(envelope({ messages: [{ from_user_id: "US.zz", id: "w3", timestamp: "1", type: "text", text: { body: "x" } }] }), "P1").messages[0]).toMatchObject({ from: "US.zz", phone: "", address: "US.zz" });
   });
   it("reads statuses", () => expect(parseWebhook(envelope({ statuses: [{ id: "wamid.9", status: "delivered", timestamp: "5" }] }), "P1").statuses).toEqual([{ id: "wamid.9", status: "delivered" }]));
   it("ignores another business number, another object and junk", () => {
@@ -54,7 +54,7 @@ const slot = (staff: string, i = 0) => ({ staff, start: T + i * 3600 });
 const item = (ref: string, service = "haircut", i = 0) => ({ ref, service, staff: "dana", start: T + i * 90000 });
 const services = osterlea.services.map((s) => s.id);
 const EVERY: Out[] = [
-  { kind: "hello" }, { kind: "services" }, { kind: "ask" },
+  { kind: "hello" }, { kind: "services" }, { kind: "ask" }, { kind: "notice" }, { kind: "leave", code: `${T}.hi-latin.${"a".repeat(32)}`, items: [] }, { kind: "leave", code: `${T}.hi-latin.${"a".repeat(32)}`, items: Array.from({ length: 5 }, (_, i) => item(`REFX000${i}`, "full_color", i)) },
   { kind: "times", service: "haircut", slots: [slot("dana"), slot("mei", 1)] },
   { kind: "times", service: "conditioning", slots: [slot("dana"), slot("mei", 30)], note: "nearest" },
   { kind: "times", service: "full_color", slots: [slot("dana")], note: "taken", moving: "ABCD2345" },
@@ -72,7 +72,7 @@ const EVERY: Out[] = [
   { kind: "answer", saved: "patch_test", parts: [{ text: "Yes.", quote: "A full color needs a clear patch test", title: "Color policy" }] },
   { kind: "answer", parts: [{ text: "x".repeat(3000), quote: "q".repeat(2000), title: "t" }] },
   { kind: "reminder", items: [item("AAAA2222")] },
-  ...(["too_long", "typed_limit", "paused", "not_understood", "offer_person", "languages", "other", "cant_read", "closed_day", "impossible_date", "past_date", "too_far", "no_times", "not_found", "no_appointments", "kept", "expired", "started", "sent", "declined", "time_gone", "changed", "already_waiting", "limit", "not_in_documents", "document_limit", "wait", "back", "closed", "not_translated", "ask_proof", "no_match", "proved"] as const).map((key): Out => ({ kind: "say", key, hours: 4 })),
+  ...(["too_long", "typed_limit", "paused", "not_understood", "offer_person", "languages", "other", "cant_read", "closed_day", "impossible_date", "past_date", "too_far", "no_times", "not_found", "no_appointments", "kept", "expired", "started", "sent", "declined", "time_gone", "changed", "already_waiting", "limit", "not_in_documents", "document_limit", "wait", "back", "closed", "not_translated", "ask_proof", "no_match", "proved", "data_kept"] as const).map((key): Out => ({ kind: "say", key, hours: 4 })),
 ];
 
 const size = (s: string) => [...s].length;
@@ -96,7 +96,7 @@ function check(p: Payload, where: string) {
     for (const r of rows) { expect(size(r.title), `${where}: ${r.title}`).toBeLessThanOrEqual(24); expect(size(r.title)).toBeGreaterThan(0); expect(size(r.description ?? "")).toBeLessThanOrEqual(72); expect(size(r.id)).toBeLessThanOrEqual(200); }
   }
 }
-const voice = (set: SetName): Voice => ({ set, words: phrasesFor(set), business: osterlea, names, now: T - 86400 });
+const voice = (set: SetName): Voice => ({ set, words: phrasesFor(set), business: osterlea, names, now: T - 86400, site: "https://booking.test" });
 const ids = (p: Payload) => (p.type === "text" ? [] : p.interactive.type === "button" ? p.interactive.action.buttons.map((b) => b.reply.id) : p.interactive.action.sections.flatMap((s) => s.rows.map((r) => r.id)));
 
 describe("what goes out", () => {

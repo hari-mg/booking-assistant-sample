@@ -1,18 +1,16 @@
 // The staff side: the diary, the inbox and the activity list. It reads the same desk the customer writes to.
 import { call, open } from "./api.js";
 import { colorOf, dropdown, html, icon, tell } from "./dom.js";
-import { clock, line, local, longDay, minuteOfDay, serviceName, setFor, shortDay, staffName, tapLabel, view as written } from "./words.js";
+import { addDays, hourLabel, minutesOf, parts } from "./desk.js";
+import { clock, line, local, longDay, serviceName, shortDay } from "./words.js";
 
 const STATE = { assistant: "With assistant", waiting: "Waiting for staff", staff: "With staff", closed: "Closed" };
 const WHY = { asked: "The customer asked for a person.", "needs a person": "The message needs a person: the assistant does not handle it.", "a reaction on record": "A patch test reaction is on record.", "could not prove a booking": "The customer could not show a booking is theirs." };
-const minutesOf = (time) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
-const addDays = (date, n) => new Date(Date.parse(`${date}T12:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 const newRef = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), (n) => "ABCDEFGHJKMNPQRSTUVWXYZ23456789"[n % 31]).join("");
 
 export function createStaff(config, { repaint, changed, language, goto }) {
   const b = config.business;
-  const english = { set: "en", words: config.words.en, names: config.names.en, business: b, languageNames: config.languageNames };
-  const inLanguage = (set) => ({ set, words: config.words[set], names: config.names[set], business: b, languageNames: config.languageNames });
+  const { english, block, said, request, panel } = parts(config);
   /** The two made-up chats every desk starts with: not news to anyone. */
   const made = (chat) => chat.id === "kavya" || chat.id === "leo";
   const today = () => local(b.zone, Date.now() / 1000).date;
@@ -152,12 +150,6 @@ export function createStaff(config, { repaint, changed, language, goto }) {
 
   // ---------------------------------------------------------------- the diary
 
-  const hourLabel = (m) => `${(Math.floor(m / 60) % 12) || 12} ${m < 720 ? "am" : "pm"}`;
-  function block(open, close, start, end) {
-    const span = close - open, min = (utc) => minuteOfDay(b.zone, utc);
-    return { y: ((min(start) - open) / span) * 100, h: ((min(end) - min(start)) / span) * 100, minutes: min(end) - min(start) };
-  }
-
   function diary() {
     const d = s.diary;
     if (!d) return html`<p class="hint">${s.error || "Loading the diary"}</p>`;
@@ -172,7 +164,7 @@ export function createStaff(config, { repaint, changed, language, goto }) {
         <h3><span class="lg">${longDay(english, d.date)}</span><span class="sm">${shortDay(english, d.date)}</span></h3>
         <button class="x" data-a="sday" data-v="${addDays(d.date, 1)}" aria-label="Day after"${d.date >= addDays(today(), b.aheadDays) ? html` disabled` : ""}>${icon("next")}</button>
         <button class="plain rem" data-a="remind"${s.busy ? html` disabled` : ""}>Send reminders now</button></div>
-      ${panelFor ? panel(panelFor)
+      ${panelFor ? panel(panelFor, { slots: s.slots, date: s.date, off: s.busy })
         : chosen ? html`<p class="hint">${chosen.name} is choosing ${clock(english, chosen.start)}. <button class="link" data-a="steal" data-v="${chosen.service}|${chosen.staff}|${chosen.start}">Let another customer take this time</button></p>`
         : html`<p class="hint">${d.open ? "" : "The salon is closed on this day. "}Today is ${longDay(english, today())}, ${clock(english, now)} in Chicago. ${mine ? `Press ${mine.name}'s appointment to move or cancel it.` : "Bookings land here as they are made. Staff can take over any chat."}</p>`}
       ${s.error ? html`<p class="failed" role="alert">${icon("warn")}<span>${s.error}</span></p>` : ""}
@@ -193,48 +185,9 @@ export function createStaff(config, { repaint, changed, language, goto }) {
     const tiny = at.minutes < 30, landing = s.fresh?.ref === x.ref && Date.now() - s.fresh.at < 900 ? " drop" : "";
     return html`<button class="ap mine ${color}${tiny ? " tiny" : ""}${landing}" data-y="${at.y}" data-h="${at.h}" data-a="open1" data-v="${x.ref}" aria-expanded="${s.ref === x.ref}"><span><b>${x.name}, new</b>${tiny ? html` <span class="lg">${clock(english, x.start)}</span>` : html`<br>${clock(english, x.start)}<span class="lg">, ${service.toLowerCase()}</span>`}${note ? html`<br>${note}` : ""}</span></button>`;
   }
-  function panel(x) {
-    const testing = x.service === b.patchTest;
-    const past = x.start <= Date.now() / 1000;
-    return html`<section class="panel" aria-label="Appointment"><p><b>${x.name}</b>: ${line(english, { ...x, staff: x.person })}. Reference ${x.ref}.${testing ? (x.result ? html`<br>Patch test result: <b>${x.result === "clear" ? "Clear" : "Reaction"}</b>.` : html`<br>A color needs this result.`) : ""}</p>
-      ${s.slots?.length ? html`<p>Pick a new time.</p>` : ""}
-      <div class="two">${s.slots
-        ? (s.slots.length ? s.slots.map((o) => html`<button class="blk ${colorOf(b, o.staff)}" data-a="st" data-v="${o.staff}|${o.start}"${s.busy ? html` disabled` : ""}><b class="num">${clock(english, o.start)}</b><span>${local(b.zone, o.start).date === s.date ? "" : `${longDay(english, local(b.zone, o.start).date)}, `}with ${staffName(english, o.staff)}</span></button>`) : html`<p>No other time is free.</p>`)
-        : html`${testing && !x.result ? html`<button class="go" data-a="clear">Clear</button><button class="plain" data-a="react">Reaction</button>` : ""}${past ? "" : html`<button class="plain" data-a="smv">Move</button><button class="plain" data-a="scx">Cancel appointment</button>`}`}
-        <button class="x" data-a="open1" data-v="${x.ref}" aria-label="Close appointment">${icon("shut")}</button></div></section>`;
-  }
-
   // ---------------------------------------------------------------- the inbox
 
   const stateOf = (c) => (c.status === "assistant" && s.inbox.requests.some((r) => r.chat === c.id) ? "Change to approve" : STATE[c.status]);
-
-  function request(r) {
-    const late = r.items.map((i) => line(english, i)).join("; ");
-    return html`<section class="req" aria-label="Change to approve"><h4>Change to approve</h4>
-      <p>${r.name} asks to ${r.kind === "move" ? "move" : "cancel"}: ${late}. That is less than 24 hours away.</p>
-      ${r.kind === "move" ? html`<div class="swap">${[["Now", r.items], ["New", r.to]].map(([label, items]) => html`<div><span>${label}</span>${items.map((i) => html`<div class="blk ${colorOf(b, i.staff)}"><b class="num">${clock(english, i.start)}</b><span>with ${staffName(english, i.staff)}</span></div>`)}</div>`)}</div>` : ""}
-      <div class="two"><button class="go" data-a="yes" data-v="${r.change}"${s.busy ? html` disabled` : ""}>Approve</button><button class="plain" data-a="no" data-v="${r.change}"${s.busy ? html` disabled` : ""}>Decline</button></div></section>`;
-  }
-
-  /** One message as staff read it: in English, with the customer's own language under it. */
-  function said(m, chat) {
-    const theirs = chat.language === "en" ? null : inLanguage(setFor(chat.language, chat.letters));
-    const plain = (v) => {
-      const out = written(m.out, v);
-      const cards = out.swap ? [`${out.swap.old}: ${out.swap.from.map((c) => `${c.head}, ${c.day}, ${c.time}`).join("; ")}`, `${out.swap.neu}: ${out.swap.to.map((c) => `${c.head}, ${c.day}, ${c.time}`).join("; ")}`] : out.cards.map((c) => `${c.head}, ${c.day}, ${c.time}, ${c.who}${c.refLine ? `. ${c.refLine}` : ""}`);
-      const slots = out.buttons.filter((x) => x.look === "slot").map((x) => `${x.label} ${x.with}`);
-      return [...out.text.map((t) => (/[\p{P}]$/u.test(t) ? t : `${t}:`)), ...cards, slots.join(", ")].filter(Boolean).join(" ");
-    };
-    if (m.who === "assistant" && m.out.kind === "answer") {
-      const from = m.out.parts.map((p) => `From ${p.title}: “${p.quote}”`);
-      return html`<div class="pair as"><p>${theirs ? from.join(" ") : plain(english)}</p><p dir="auto"${theirs ? html` lang="${chat.language}"` : ""}>${theirs ? plain(theirs) : from.join(" ")}</p></div>`;
-    }
-    if (m.who === "assistant") return html`<div class="pair as"><p>${plain(english)}</p>${theirs ? html`<p lang="${chat.language}" dir="auto">${plain(theirs)}</p>` : ""}</div>`;
-    if (m.who === "staff") return html`<div class="pair st rose"><p><b>Dana:</b> ${m.english ?? m.text}</p>${m.english && m.english !== m.text ? html`<p dir="auto">${m.text}</p>` : ""}</div>`;
-    const own = m.input ? tapLabel(m.input, theirs ?? english) : m.text, translated = m.input ? tapLabel(m.input, english) : m.english;
-    const missing = theirs && !m.input && !m.english ? (m.untranslated === "budget" ? "Not translated: today's AI budget is used" : "Not translated") : "";
-    return html`<div class="pair"><p dir="auto"><b>${chat.name}:</b> ${translated || own}</p>${translated && translated !== own ? html`<p dir="auto">${own}</p>` : ""}${missing ? html`<p>${missing}</p>` : ""}</div>`;
-  }
 
   function actions(chat) {
     const who = chat.name, asked = s.inbox.requests.length > 0;
@@ -251,9 +204,9 @@ export function createStaff(config, { repaint, changed, language, goto }) {
     const { chats, requests } = s.inbox, chat = s.chat;
     if (!chats.length && !requests.length) return html`<h3 class="date">Inbox</h3><p>${s.error || "No chats yet. What the customer writes on the left appears here."}</p>`;
     const row = chats.find((c) => c.id === chat?.id); // the heading and the buttons follow the chat that is shown
-    return html`${requests.map(request)}<h3 class="date">${chat && row ? `${chat.name}: ${stateOf(row).toLowerCase()}` : "Inbox"}</h3>
+    return html`${requests.map((r) => request(r, s.busy))}<h3 class="date">${chat && row ? `${chat.name}: ${stateOf(row).toLowerCase()}` : "Inbox"}</h3>
       <ul class="chats" aria-label="Chats">${chats.map((c) => html`<li><button data-a="sel" data-v="${c.id}"${c.id === (chat?.id ?? s.chatId) ? html` aria-current="true"` : ""}><b>${c.name}</b><span>${stateOf(c)}</span><span>${config.languageNames[c.language] ?? "English"}${c.channel === "wa" ? ", WhatsApp" : ""}${c.unread ? `, ${c.unread} new` : ""}</span></button></li>`)}</ul>
-      <div class="inbox"><div class="thread">${s.error ? html`<p class="failed" role="alert">${icon("warn")}<span>${s.error}</span></p>` : ""}${chat ? html`<div class="talk" data-end tabindex="0" role="region" aria-label="Messages with ${chat.name}, ${chat.id}">${chat.messages.map((m) => said(m, chat))}</div><div class="answer">${actions(chat)}</div>` : ""}</div>
+      <div class="inbox"><div class="thread">${s.error ? html`<p class="failed" role="alert">${icon("warn")}<span>${s.error}</span></p>` : ""}${chat ? html`<div class="talk" data-end tabindex="0" role="region" aria-label="Messages with ${chat.name}, ${chat.id}">${chat.messages.map((m) => said(m, chat, "Dana", " rose"))}</div><div class="answer">${actions(chat)}</div>` : ""}</div>
       <aside>${chat?.reason && chat.status !== "assistant" ? html`<div><h4>Why staff were asked</h4><p>${WHY[chat.reason] ?? "The assistant asked staff."}</p></div>` : ""}
         ${chat ? html`<div><h4>Appointments</h4>${chat.bookings.length ? chat.bookings.map((i) => html`<p>${line(english, i)}. ${i.ref}</p>`) : html`<p>None yet</p>`}</div>` : ""}
         <p class="sample">Not in this demo: alerts to a real team, and staff sign-in.</p></aside></div>`;
@@ -262,7 +215,7 @@ export function createStaff(config, { repaint, changed, language, goto }) {
   // ---------------------------------------------------------------- activity
 
   function activity() {
-    const rows = s.activity.rows ?? [], people = [...new Set(rows.map((r) => r.chat))];
+    const rows = s.activity.rows ?? [], people = [...new Set(rows.map((r) => r.chat).filter(Boolean))];
     const shown = rows.filter((r) => !s.who || r.chat === s.who);
     return html`<div class="when"><h3>Activity</h3><label class="lang"><span>Chat</span> ${dropdown("who", html`<option value="">All</option>${people.map((n) => html`<option value="${n}"${n === s.who ? html` selected` : ""}>${n}</option>`)}`)}</label></div>
       <p class="hint">Bookings, changes and hand-overs in your copy of the demo, newest first. Nobody can edit this list.</p>

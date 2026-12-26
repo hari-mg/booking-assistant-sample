@@ -3,6 +3,7 @@
 import * as z from "zod";
 import { addDays, realDate, toLocal } from "../booking/time.ts";
 import type { Business } from "../booking/business.ts";
+import { numbersIn } from "./answer.ts";
 
 const TEXT = z.string().max(600).catch("");
 const CODES: Record<string, string> = { english: "en", spanish: "es", arabic: "ar", hindi: "hi", tamil: "ta" };
@@ -51,8 +52,24 @@ function onWeekday(date: string, weekday: string, today: string): string {
   const moved = addDays(date, off);
   return moved < today ? addDays(moved, 7) : moved;
 }
+// The customer's own word for a day beats the model's: near the turn of the year the demo's free model answered "Friday" with a Sunday's or a Thursday's date.
+// Only a plain day counts: one day's name, and nothing that points to another day (a date, "tomorrow", "not Friday", "the day after Friday").
+const NAMED = /\b(sunday|monday|tuesday|wednesday|thursday|friday|saturday)\b/gi;
+const NOT_PLAIN = /\b(not|no|except|but|last|past|next|since|today|tonight|tomorrow|yesterday|kal|aaj|naalai|innaikku|jan(uary)?|feb(ruary)?|mar(ch)?|apr(il)?|may|june?|july?|aug(ust)?|sept?(ember)?|oct(ober)?|nov(ember)?|dec(ember)?)\b|\b(before|after|until|by|from)\s+(sun|mon|tues|wednes|thurs|fri|satur)day|\d(st|nd|rd|th)\b|\d\s*[/.-]\s*\d/i;
+const GONE = /\b(last|past|yesterday|was|ayer|pasad[oa]|pichh?l[eai]|kadandha)\b|الماضي|أمس|पिछल|गत|கடந்த|நேற்று/i;
+function plainDay(text: string): string {
+  const days = [...new Set(text.toLowerCase().match(NAMED) ?? [])];
+  return days.length === 1 && !NOT_PLAIN.test(text) ? days[0]! : "";
+}
+/** The day a step is about. "Friday" written on a Sunday is the coming one, unless the customer wrote that past day's number or speaks of the past. */
+function dayOf(date: string, weekday: string, today: string, text: string): string {
+  const name = plainDay(text) || weekday.trim();
+  const got = /^\d{4}-\d{2}-\d{2}$/.test(date) ? onWeekday(date, name, today) : WEEK.some((d) => same(d, name)) ? onWeekday(today, name, today) : "";
+  if (!text || !got || got >= today || got < addDays(today, -6) || !WEEK.some((d) => same(d, name))) return got;
+  return GONE.test(text) || numbersIn(text).some((n) => Number(n) === Number(got.slice(8))) ? got : addDays(got, 7);
+}
 /** Null when the reply isn't a step. A value that isn't real is emptied, never passed on. */
-export function parseStep(reply: string, b: Business, today: string): Step | null {
+export function parseStep(reply: string, b: Business, today: string, text = ""): Step | null {
   const a = reply.indexOf("{"), z2 = reply.lastIndexOf("}");
   if (a < 0 || z2 <= a) return null;
   let raw: unknown;
@@ -68,7 +85,7 @@ export function parseStep(reply: string, b: Business, today: string): Step | nul
     service: named(b.services, s.service)?.id ?? "",
     staff: named(b.staff, s.staff)?.id ?? "",
     // Whether the day exists is checked by the engine, which says so. A day's name alone is the coming one: a small model often leaves the date out.
-    date: /^\d{4}-\d{2}-\d{2}$/.test(s.date) ? onWeekday(s.date, s.weekday, today) : WEEK.some((d) => same(d, s.weekday)) ? onWeekday(today, s.weekday.trim(), today) : "",
+    date: dayOf(s.date, s.weekday, today, text),
     earliest: time(s.earliest), latest: time(s.latest),
     reference: reference.length >= 2 && reference.length <= 16 ? reference : "",
   };

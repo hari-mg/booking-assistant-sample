@@ -1,6 +1,6 @@
 // What comes from Meta: the signature over the raw bytes, then the messages and statuses of our own number (SPEC 4.6).
 // Shapes read from Meta's webhook pages on 2026-12-22 and 2026-12-23.
-import { ACTIONS, type Action, type Input } from "../chat/types.ts";
+import { ACTIONS, LEAVING, type Action, type Input } from "../chat/types.ts";
 import { tidy } from "../shared/tools.ts";
 
 export async function signatureOk(secret: string, body: Uint8Array, header: string | null): Promise<boolean> {
@@ -10,7 +10,9 @@ export async function signatureOk(secret: string, body: Uint8Array, header: stri
   return crypto.subtle.verify("HMAC", key, Uint8Array.from(hex.match(/../g)!, (x) => parseInt(x, 16)), body); // compared in constant time
 }
 
-export interface Incoming { id: string; from: string; phone: string; name: string; at: number; input: Input }
+/** `from` is who they are: Meta's id for them, or the number when there is no id. `address` is where an answer goes: the number when Meta gives it,
+ *  because a test number answers only the phones on its list, and that list holds numbers (Meta refused the id with 131030, 2026-12-26). */
+export interface Incoming { id: string; from: string; phone: string; address: string; name: string; at: number; input: Input }
 export interface Status { id: string; status: "sent" | "delivered" | "read" | "played" | "failed" }
 
 type Raw = any; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -20,7 +22,7 @@ const str = (x: unknown): string => (typeof x === "string" ? x : "");
 /** A button or a row carries "action|value": only actions we send are read back. */
 function tap(id: string): Input {
   const bar = id.indexOf("|"), action = bar < 0 ? id : id.slice(0, bar);
-  return (ACTIONS as readonly string[]).includes(action) ? { kind: "tap", action: action as Action, value: bar < 0 ? "" : id.slice(bar + 1) } : { kind: "media" };
+  return ([...ACTIONS, ...LEAVING] as string[]).includes(action) ? { kind: "tap", action: action as Action, value: bar < 0 ? "" : id.slice(bar + 1) } : { kind: "media" };
 }
 function inputOf(m: Raw): Input | null {
   switch (m.type) {
@@ -45,7 +47,7 @@ export function parseWebhook(json: unknown, phoneNumberId: string): { messages: 
         if (!from || !str(m.id) || !input) continue;
         const contacts = list(v.contacts);
         const contact = contacts.find((c) => str(c?.user_id) === from || (!!str(m.from) && str(c?.wa_id) === str(m.from))) ?? (contacts.length === 1 ? contacts[0] : undefined);
-        out.messages.push({ id: m.id, from, phone: str(m.from), name: tidy(str(contact?.profile?.name)), at: Number(m.timestamp) || 0, input });
+        out.messages.push({ id: m.id, from, phone: str(m.from), address: str(m.from) || from, name: tidy(str(contact?.profile?.name)), at: Number(m.timestamp) || 0, input });
       }
       for (const s of list(v.statuses))
         if (str(s?.id) && ["sent", "delivered", "read", "played", "failed"].includes(str(s.status))) out.statuses.push({ id: s.id, status: s.status });

@@ -54,7 +54,7 @@ async function pool<T>(jobs: (() => Promise<T>)[], at: number): Promise<T[]> {
 }
 const at = kind === "claude" ? 4 : 1;
 const steps = await pool(STEPS.map(([text, ctx, want]) => async () => {
-  const p = understandPrompt(osterlea, NOW, text, ctx), reply = await chat(p.system, p.user).catch((e: Error) => `error ${e.message.slice(0, 80)}`), got = parseStep(reply, osterlea, "2027-01-14");
+  const p = understandPrompt(osterlea, NOW, text, ctx), reply = await chat(p.system, p.user).catch((e: Error) => `error ${e.message.slice(0, 80)}`), got = parseStep(reply, osterlea, "2027-01-14", text);
   const miss = got ? Object.entries(want).filter(([k, v]) => got[k as keyof typeof got] !== v).map(([k, v]) => `${k}: want ${v}, got ${got[k as keyof typeof got] || "nothing"}`) : [`no step: ${reply.slice(0, 80)}`];
   return { ok: !miss.length, line: `${miss.length ? "MISS" : "ok  "} ${text}${miss.length ? `  [${miss.join("; ")}]` : ""}${Object.keys(want).length ? "" : `  -> ${got?.step}`}` };
 }), at);

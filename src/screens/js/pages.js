@@ -29,7 +29,7 @@ export function how() {
       <p>When the assistant is not sure what you mean, it asks again or offers a person. It does not call staff by itself.</p>
       <div><h3>Where a chat can be</h3><ul class="sure who">${STATES.map(([n, t]) => html`<li><b>${n}</b><span>${t}</span></li>`)}</ul></div>
       <div class="facts"><div><h3>Limits</h3><p>Each visitor can send a set number of typed messages a day. When the day's AI budget is used up, typed replies pause until 00:00 UTC. Booking by button still works.</p></div>
-        <div><h3>Privacy</h3><p>Only you see your chats. Your copy of the demo closes 24 hours after you last used it. We keep daily counts, with no words. Please don't type real names or numbers.</p></div>
+        <div><h3>Privacy</h3><p>Other visitors can't see your chats. An AI reads what you type. Your copy of the demo closes 24 hours after you last used it. We keep daily counts, with no words. Please don't type real names or numbers.</p><p class="onward"><a href="/privacy">Privacy and deleting your data</a></p></div>
         <div><h3>Running cost</h3><p>WhatsApp replies in North America: 1,000 a month free, then US$0.0034 each, as Meta's pages said on December 22, 2026. With Claude Sonnet, the AI cost of a conversation in our test was under 1 US cent, by estimate.</p></div>
         <div><h3>Not in this demo</h3><p>Alerts to a real team, staff sign-in, sending through WhatsApp itself, and reminders on a schedule.</p></div></div></section>`;
 }

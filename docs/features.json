@@ -142,7 +142,7 @@
    "feature": "Ready for WhatsApp, with its buttons and lists",
    "benefit": "The same assistant, diary and rules, where your customers already write.",
    "in_demo": false,
-   "not_in_demo": "Not in this demo: sending through WhatsApp itself. In a real deployment, the same code sends through your own WhatsApp Business number.",
+   "not_in_demo": "In the demo, the phone is a stand-in. On Meta's test number, the same code has booked, moved and canceled an appointment, passed on a staff reply and sent a reminder in a real WhatsApp chat. Your own number needs its own set-up with Meta.",
    "shown": "docs/shots/whatsapp.png",
    "tests": [
     "e2e/demo.spec.ts::the WhatsApp view books through the adapter",

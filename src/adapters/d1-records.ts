@@ -1,8 +1,8 @@
 import type { ChangedRecord, Records } from "../ports/records.ts";
 
 /** One query for the whole desk: it holds only what changed, so it is small. */
-export async function openRecords(db: D1Database, desk: string, shipped: Records["shipped"]): Promise<Records> {
-  const { results } = await db.prepare("SELECT kind, rec, field, value, change_id AS changeId FROM records WHERE desk = ?").bind(desk).all<ChangedRecord>();
+export const recordsQuery = (db: D1Database, desk: string): D1PreparedStatement => db.prepare("SELECT kind, rec, field, value, change_id AS changeId FROM records WHERE desk = ?").bind(desk);
+export function openRecords(results: ChangedRecord[], shipped: Records["shipped"]): Records {
   const changed = new Map(results.map((r) => [`${r.kind}/${r.rec}/${r.field}`, r]));
   return { shipped, value: (kind, rec, field) => changed.get(`${kind}/${rec}/${field}`)?.value ?? shipped(kind, rec, field), changed: () => results };
 }

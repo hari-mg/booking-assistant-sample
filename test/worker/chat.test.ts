@@ -59,7 +59,7 @@ describe("booking by taps", () => {
     expect(asked).toEqual([]);
   });
   it("WhatsApp offers two times", async () => {
-    const wa = (await openChat(deps, { desk: d, customer: "leo", channel: "wa" }, NOW)).chat;
+    const wa = await openFor("leo", "wa");
     expect(only(await tap("book", "haircut", wa), "times").slots).toHaveLength(2);
   });
   it.each(["yes", "Sí", "نعم", "haan"])("typing %s while the card is the last message books it, with no model call", async (w) => {
@@ -233,6 +233,42 @@ describe("typed messages", () => {
     await type("un corte el sábado por favor"); await type("ok then");
     expect((await chatOf(db, d, nina))?.state.language).toBe("es");
   });
+  it("a slip such as \"Ji\" for \"Hi\" doesn't choose the language; the first real message does", async () => {
+    replies = [step({ step: "other", language: "hi", english: "Yes" }), step({ step: "find_times", service: "haircut", language: "es" })];
+    await type("Ji"); expect((await chatOf(db, d, nina))?.state).toMatchObject({ language: "en", languageSet: false });
+    await type("un corte"); expect((await chatOf(db, d, nina))?.state).toMatchObject({ language: "es", languageSet: true });
+  });
+  it("asking for a language gets it at once, without the model, and the greeting again", async () => {
+    replies = [step({ step: "other", language: "hi" })];
+    await type("aap kaise hain ji"); expect((await chatOf(db, d, nina))?.state.language).toBe("hi"); const calls = asked.length;
+    expect(await type("Not hindi, english")).toEqual([{ kind: "hello" }]);
+    expect((await chatOf(db, d, nina))?.state).toMatchObject({ language: "en", languageSet: true });
+    expect(await type("Not English")).toEqual([{ kind: "pick_language" }]); expect(asked.length).toBe(calls);
+  });
+  it("says nothing of its own when staff have the chat and the customer asks for a language", async () => {
+    await db.prepare("UPDATE chats SET status = 'staff' WHERE id = ?").bind(nina).run();
+    replies = ["Hindi please"]; expect(await type("Hindi please")).toEqual([]);
+    expect((await chatOf(db, d, nina))?.state).toMatchObject({ language: "hi", languageSet: true }); // their replies are put into it
+  });
+  it("shows an open card again in the language asked for, and a typed yes still books it", async () => {
+    const c = await cardFor();
+    expect(only(await type("Español por favor"), "card").changeId).toBe(c.changeId);
+    expect(only(await type("sí"), "done").what).toBe("booked");
+  });
+  it("doesn't show an old card as if it were still open", async () => {
+    await cardFor(); expect(await type("Español por favor", nina, NOW + 16 * 60)).toEqual([{ kind: "hello" }]);
+  });
+  it("shows the card, not a question for a phone number from before it", async () => {
+    replies = [step({ step: "cancel", reference: "ZZ99ZZ99" })]; expect(said(await type("cancel my booking ZZ99ZZ99"))).toEqual(["ask_proof"]);
+    const c = await cardFor(); expect(only(await type("English please"), "card").changeId).toBe(c.changeId);
+    expect(only(await type("yes"), "done").what).toBe("booked");
+  });
+  it("shows open times again, and asks again for the phone number it was waiting for", async () => {
+    const times = only(await tap("book", "haircut"), "times"); expect(only(await type("Tamil please"), "times").slots).toEqual(times.slots);
+    replies = [step({ step: "cancel", reference: "ZZ99ZZ99" })]; expect(said(await type("cancel my booking ZZ99ZZ99"))).toEqual(["ask_proof"]);
+    expect(said(await type("English please"))).toEqual(["ask_proof"]);
+    expect((await chatOf(db, d, nina))?.state.proving).toMatchObject({ ref: "ZZ99ZZ99" });
+  });
 });
 
 describe("questions", () => {
@@ -307,7 +343,9 @@ describe("limits", () => {
 const at = (chat = nina) => ({ desk: d, chat });
 /** A model that takes its time: something else happens before it answers. */
 const slow = (text: string, meanwhile: () => Promise<unknown>): Deps => ({ ...deps, model: { id: "slow", async chat() { await meanwhile(); return { text, usage: { inputTokens: 900, outputTokens: 100 }, latencyMs: 1 }; } } });
-const openFor = async (customer: string, channel: "web" | "wa" = "web") => (await openChat(deps, { desk: d, customer, channel }, NOW)).chat;
+/** On WhatsApp a customer is on record before their chat is (src/wa/inbound.ts). */
+const known = (id: string) => db.prepare("INSERT OR IGNORE INTO customers (desk, id) VALUES (?, ?)").bind(d, id).run();
+const openFor = async (customer: string, channel: "web" | "wa" = "web") => (await known(customer), await openChat(deps, { desk: d, customer, channel }, NOW)).chat;
 async function today() { // today, so moving or cancelling it is a request to staff
   await tap("book", "haircut");
   const t = only(await tap("day", "2027-01-14"), "days").slots[0]!;

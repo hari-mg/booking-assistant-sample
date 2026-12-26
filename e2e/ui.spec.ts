@@ -637,3 +637,10 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) test(`a press 
   const lines = await row.locator("button").evaluateAll((all) => all.map((e) => { const s = getComputedStyle(e); return [s.borderTopWidth, s.borderBottomWidth, s.borderLeftWidth, s.borderTopStyle, s.borderTopColor].join(); }));
   expect(lines[0]).toBe(lines[1]); expect(parseFloat(lines[0]!)).toBeGreaterThan(0);
 });
+
+test("on the privacy page only links look like links", async ({ page }) => {
+  await page.goto("/privacy");
+  const marked = await page.evaluate(() => [...document.querySelectorAll("main *")].filter((e) => getComputedStyle(e).textDecorationLine.includes("underline")).map((e) => e.tagName));
+  expect(marked.length).toBeGreaterThan(1);
+  expect(new Set(marked)).toEqual(new Set(["A"]));
+});

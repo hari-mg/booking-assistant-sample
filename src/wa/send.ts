@@ -4,6 +4,7 @@ import { messagesOf, type Message, type State } from "../chat/store.ts";
 import type { Item, Out } from "../chat/types.ts";
 import type { App } from "../context.ts";
 import { toLocal } from "../booking/time.ts";
+import { coded } from "../shared/limits.ts";
 import { clock, longDay } from "../words/format.ts";
 import { phrasesFor, setFor, type SetName } from "../words/phrases.ts";
 import { render, text, type Payload, type Voice } from "./render.ts";
@@ -25,24 +26,26 @@ function template(out: Out, v: Voice): Template[] {
   });
 }
 
-/** Returns the message id, or null when it was not sent. Only the connected number's desk goes to Meta; a visitor's desk goes to the stand-in. */
-async function send(app: App, desk: string, address: string, payload: Outgoing): Promise<string | null> {
-  if (desk !== app.cfg.wa.desk) return `wamid.demo-${crypto.randomUUID()}`;
-  if (!app.cfg.wa.token) { console.error("WA_TOKEN is missing: nothing was sent"); return null; }
+/** What became of a message: Meta's id for it, or that it was refused, or that nobody knows, because no answer came. */
+type Went = { id: string } | "failed" | "unknown";
+/** Only the connected number's desk goes to Meta; a visitor's desk goes to the stand-in. */
+async function send(app: App, desk: string, address: string, payload: Outgoing): Promise<Went> {
+  if (desk !== app.cfg.wa.desk) return { id: `wamid.demo-${crypto.randomUUID()}` };
+  if (!app.cfg.wa.token) { console.error("WA_TOKEN is missing: nothing was sent"); return "failed"; }
   return toMeta(app, address, payload);
 }
 
-/** Returns Meta's message id, or null when it was refused. */
-async function toMeta(app: App, address: string, payload: Outgoing): Promise<string | null> {
+async function toMeta(app: App, address: string, payload: Outgoing): Promise<Went> {
   const to = /^[A-Z]{2}\./.test(address) ? { recipient: address } : { to: address };
   try {
-    const r = await app.fetch(`https://graph.facebook.com/${app.cfg.wa.version}/${app.cfg.wa.phoneNumberId}/messages`, {
+    const r = await app.fetch(`${app.cfg.wa.graph}/${app.cfg.wa.version}/${app.cfg.wa.phoneNumberId}/messages`, {
       method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${app.cfg.wa.token}` },
-      body: JSON.stringify({ messaging_product: "whatsapp", recipient_type: "individual", ...to, ...payload }),
+      body: JSON.stringify({ messaging_product: "whatsapp", recipient_type: "individual", ...to, ...payload }), signal: AbortSignal.timeout(10_000),
     });
-    if (!r.ok) { console.error("WhatsApp refused a message", r.status, (await r.text()).slice(0, 200)); return null; }
-    return ((await r.json()) as { messages?: { id?: string }[] }).messages?.[0]?.id ?? null;
-  } catch (e) { console.error("WhatsApp could not be reached", String(e).slice(0, 200)); return null; }
+    if (!r.ok) { console.error("WhatsApp refused a message", r.status, (await r.text()).slice(0, 200)); return "failed"; }
+    const id = ((await r.json()) as { messages?: { id?: string }[] }).messages?.[0]?.id;
+    return id ? { id } : "unknown";
+  } catch (e) { console.error("WhatsApp could not be reached", String(e).slice(0, 200)); return "unknown"; }
 }
 
 const bodyOf = (m: Message, v: Voice): Payload[] => (m.out ? render(m.out, v) : m.text ? text(m.text) : []);
@@ -54,7 +57,7 @@ export async function flush(app: App, desk: string): Promise<void> {
   ).bind(desk).all<{ id: string; sent: number; state: string; address: string; heard: number }>();
   for (const chat of results) {
     const state = JSON.parse(chat.state) as State, set: SetName = setFor(state.language, state.letters);
-    const voice: Voice = { set, words: phrasesFor(set), business: app.business, names: app.names, now: app.now };
+    const voice: Voice = { set, words: phrasesFor(set), business: app.business, names: app.names, now: app.now, site: app.cfg.site };
     for (const m of (await messagesOf(app.db, desk, chat.id)).filter((x) => x.seq > chat.sent && x.who !== "customer")) {
       // Claimed before it is sent, so two requests at once never send one message twice.
       if (!(await app.db.prepare("UPDATE chats SET sent_seq = ?3 WHERE id = ?1 AND desk = ?2 AND sent_seq < ?3").bind(chat.id, desk, m.seq).run()).meta.changes) continue;
@@ -62,14 +65,20 @@ export async function flush(app: App, desk: string): Promise<void> {
       const list: Outgoing[] = open ? bodyOf(m, voice) : m.out ? template(m.out, voice) : [];
       if (!list.length) { await record(app, desk, chat.id, m.seq, `held-${crypto.randomUUID()}`, bodyOf(m, voice)[0] ?? null, "outside_window"); continue; }
       for (const payload of list) {
-        const wamid = await send(app, desk, chat.address, payload);
-        await record(app, desk, chat.id, m.seq, wamid ?? `failed-${crypto.randomUUID()}`, payload, wamid ? "sent" : "failed");
+        const went = await send(app, desk, chat.address, payload), sent = typeof went === "object";
+        await record(app, desk, chat.id, m.seq, sent ? went.id : `failed-${crypto.randomUUID()}`, payload, sent ? "sent" : went);
       }
     }
   }
 }
-const record = (app: App, desk: string, chat: string, seq: number, wamid: string, body: unknown, status: string) =>
-  app.db.prepare("INSERT OR IGNORE INTO wa_sent (wamid, desk, chat, seq, at, body, status) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(wamid, desk, chat, seq, app.clock(), JSON.stringify(body), status).run();
+/** Kept only while the chat is there, and under a code made from Meta's id, never the id itself (SPEC 4.12). */
+const record = async (app: App, desk: string, chat: string, seq: number, wamid: string, body: unknown, status: string) =>
+  app.db.prepare("INSERT OR IGNORE INTO wa_sent (wamid, desk, chat, seq, at, body, status) SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7 WHERE EXISTS (SELECT 1 FROM chats WHERE id = ?3 AND desk = ?2)").bind(await coded(wamid, app.cfg.visitorSecret), desk, chat, seq, app.clock(), JSON.stringify(body), status).run();
+
+/** The last message to someone whose data was just deleted: sent, and not kept. */
+export async function sendLast(app: App, desk: string, address: string, list: Payload[]): Promise<void> {
+  for (const payload of list) await send(app, desk, address, payload);
+}
 
 /** Delivery reports arrive late and out of order; a status never moves backwards. All of a delivery's go in one query. */
 export async function statuses(app: App, desk: string, list: { id: string; status: string }[]): Promise<void> {
@@ -77,5 +86,6 @@ export async function statuses(app: App, desk: string, list: { id: string; statu
   const update = app.db.prepare(`UPDATE wa_sent SET status = ?3 WHERE wamid = ?1 AND desk = ?2 AND ${rank("?3")} > ${rank("status")} AND NOT (?3 = 'failed' AND status <> 'sent')`);
   // A failure can be reported before the send is recorded here, so it is also noted on its own, for the typed yes to see.
   const note = app.db.prepare("INSERT OR IGNORE INTO wa_seen (desk, id, at) VALUES (?, 'failed:' || ?, ?)");
-  await app.db.batch(list.flatMap((s) => [update.bind(s.id, desk, s.status), ...(s.status === "failed" ? [note.bind(desk, s.id, app.now)] : [])]));
+  const known = await Promise.all(list.map(async (s) => ({ ...s, id: await coded(s.id, app.cfg.visitorSecret) })));
+  await app.db.batch(known.flatMap((s) => [update.bind(s.id, desk, s.status), ...(s.status === "failed" ? [note.bind(desk, s.id, app.now)] : [])]));
 }

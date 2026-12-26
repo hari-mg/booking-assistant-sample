@@ -1,6 +1,6 @@
 // The diary as the tools see it: ready-made appointments that ship with the code, with this desk's approved changes on top (SPEC 4.3).
-import { openRecords } from "../adapters/d1-records.ts";
-import type { Records } from "../ports/records.ts";
+import { openRecords, recordsQuery } from "../adapters/d1-records.ts";
+import type { ChangedRecord, Records } from "../ports/records.ts";
 import { blocksOf } from "./rules.ts";
 import { addDays, toLocal, toUtc } from "./time.ts";
 import type { Business } from "./business.ts";
@@ -46,9 +46,19 @@ export function bookingFrom(records: Records, ref: string): Booking | null {
 }
 
 export async function contextOf(db: D1Database, b: Business, desk: string, customer: string, now: number): Promise<Ctx> {
-  const d = await db.prepare("SELECT created_at FROM desks WHERE id = ?").bind(desk).first<{ created_at: number }>();
+  // Together, because a press reads the diary several times and a batch counts as one query.
+  const [desks, changed] = await db.batch([db.prepare("SELECT created_at FROM desks WHERE id = ?").bind(desk), recordsQuery(db, desk)]);
+  const d = desks!.results[0] as { created_at: number } | undefined;
   if (!d) throw new Error("no such desk");
-  const ready = readyMade(b, d.created_at), records = await openRecords(db, desk, ready.shipped);
+  const ready = readyMade(b, d.created_at), rows = changed!.results as ChangedRecord[], plain = openRecords(rows, ready.shipped);
+  // A time its ready-made appointment has left is free, also once whoever took it since has had their data deleted and no row says so.
+  const moved = new Set(rows.filter((r) => r.kind === "booking").map((r) => r.rec));
+  const records = openRecords(rows, (kind, rec, field) => {
+    const shipped = ready.shipped(kind, rec, field);
+    if (kind !== "block" || shipped === null || !moved.has(shipped)) return shipped;
+    const at = bookingFrom(plain, shipped)!;
+    return at.status === "booked" && blocksOf(b, at).includes(rec) ? shipped : "free";
+  });
   const refs = [...new Set([...ready.refs, ...records.changed().filter((r) => r.kind === "booking").map((r) => r.rec)])];
   return { business: b, records, refs, customer, now };
 }

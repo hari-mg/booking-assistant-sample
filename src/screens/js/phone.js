@@ -5,7 +5,7 @@ import { giveBack, html, icon, tell } from "./dom.js";
 import { setFor, tapLabel } from "./words.js";
 
 export function createPhone(config, { repaint, changed, voice, hints }) {
-  const phone = { messages: [], pending: null, busy: false, list: "", id: null, language: null, letters: "own", fresh: null, queued: null, status: null, card: null, read: false };
+  const phone = { kept: [], messages: [], pending: null, busy: false, list: "", id: null, language: null, letters: "own", fresh: null, queued: null, status: null, card: null, read: false };
   let era = 0;
   /** The phone's own chat has its own language. */
   const mine = () => {
@@ -14,7 +14,11 @@ export function createPhone(config, { repaint, changed, voice, hints }) {
     const set = setFor(phone.language, phone.letters);
     return { ...v, set, words: config.words[set], names: config.names[set] };
   };
-  function take(r) {
+  /** Our side has deleted the chat. The phone still shows it, as a real one does, but nothing in it can be pressed any more. */
+  const keep = (list) => { phone.kept = [...phone.kept, ...list.map((m) => ({ ...m, old: true }))]; };
+  function take(r, shown) {
+    if (!r.chat && phone.messages.length) keep(phone.messages);
+    if (r.left) keep([{ who: "customer", text: shown }, ...r.left.map((sent) => ({ who: "business", sent }))]);
     Object.assign(phone, { messages: r.messages, id: r.chat, status: r.status ?? null, card: r.card ?? null });
     // A line that seemed not to go has turned up after all.
     if (phone.pending?.failed && turnedUp(phone.pending.had)) phone.pending = null;
@@ -26,13 +30,19 @@ export function createPhone(config, { repaint, changed, voice, hints }) {
     const at = era, r = await call("phone?after=0");
     if (at === era) { take(r); phone.read = true; }
   }
-  function reset() { era++; Object.assign(phone, { messages: [], pending: null, busy: false, list: "", id: null, language: null, letters: "own", fresh: null, queued: null, status: null, card: null, read: false }); }
+  function reset() { era++; Object.assign(phone, { kept: [], messages: [], pending: null, busy: false, list: "", id: null, language: null, letters: "own", fresh: null, queued: null, status: null, card: null, read: false }); }
 
   const turnedUp = (had) => phone.messages.some((m) => m.who === "customer" && !had.has(m.seq));
   /** No reply is not the same as not arrived. */
   async function arrived(had) {
     try { await load(); } catch { return false; }
+    if (had.size && !phone.id) { gone(); return true; } // it was the press that deleted everything
     return turnedUp(had);
+  }
+  /** The last message after a deletion is kept nowhere, so when the answer that brought it was lost, the phone says it again itself. */
+  function gone() {
+    const w = mine().words.leaving;
+    keep([{ who: "customer", text: phone.pending?.shown ?? "" }, { who: "business", sent: { type: "text", text: { body: `${w.done}\n\n${w.again}` } } }]);
   }
 
   async function send(body, shown, id = crypto.randomUUID()) {
@@ -47,15 +57,16 @@ export function createPhone(config, { repaint, changed, voice, hints }) {
       if (at !== era) return; // Start again was pressed while the demo opened
       const r = await call("phone", { ...body, id });
       if (at !== era) return;
-      take(r);
+      take(r, shown);
       phone.fresh = r.last ?? null;
       phone.pending = null;
-      tell(bodyOf(phone.messages.findLast((m) => m.who === "business")?.sent));
+      tell(bodyOf([...phone.kept, ...phone.messages].findLast((m) => m.who === "business")?.sent));
     } catch (e) {
       if (at !== era) return;
       if (!(e instanceof Problem)) console.error(e);
       if (e.status === 410) reset();
       else if (await arrived(had)) phone.pending = null;
+      else if (e.status === 409 && !phone.id) { gone(); phone.pending = null; } // it had arrived, and nothing was held: "Delete my data" is all that leaves no trace
       if (at !== era && e.status !== 410) return;
       if (e.status === 410 || phone.pending) { phone.pending = { body, shown, had, id, failed: true, error: e.message }; tell(e.message || mine().words.web.failed); }
     }
@@ -100,10 +111,10 @@ export function createPhone(config, { repaint, changed, voice, hints }) {
   }
 
   function render() {
-    const v = mine(), w = v.words, list = phone.messages, language = v.set.slice(0, 2);
+    const v = mine(), w = v.words, list = [...phone.kept, ...phone.messages], language = v.set.slice(0, 2);
     const titles = new Map(list.filter((m) => m.who === "business").flatMap((m) => choices(m.sent).map(([id, title]) => [id, title])));
     const own = (m) => (m.input ? titles.get(m.input.value ? `${m.input.action}|${m.input.value}` : m.input.action) ?? tapLabel(m.input, v) : m.text ?? "");
-    const last = list.findLastIndex((m) => m.who === "business" && m.sent?.type === "interactive");
+    const last = list.findLastIndex((m) => !m.old && m.who === "business" && m.sent?.type === "interactive");
     const turn = (m, i) => {
       const now = i === list.length - 1 && !phone.pending ? html` tabindex="-1" data-now` : "";
       if (m.who === "customer") return html`<div class="turn me"${now}><p class="out" dir="auto">${own(m)}</p></div>`;
@@ -112,7 +123,7 @@ export function createPhone(config, { repaint, changed, voice, hints }) {
       const offered = (i === last || open ? choices(p) : []).filter(([id]) => !(phone.status === "staff" && /^(ask|suggested)(\||$)/.test(id)));
       const rows = p?.type === "interactive" && p.interactive.type === "list", shut = rows && phone.list !== String(m.seq) + String(i);
       const held = m.status === "outside_window" ? "Not sent: more than 24 hours since the customer wrote." : m.status === "failed" ? "Not delivered." : "";
-      return html`<div class="turn it"${now}><p dir="auto">${bodyOf(p).split("\n").map((t, j) => html`${j ? html`<br>` : ""}${t}`)}</p>${held ? html`<p class="failed">${icon("warn")}<span lang="en">${held}</span></p>` : ""}
+      return html`<div class="turn it"${now}><p dir="auto">${bodyOf(p).split("\n").map((t, j) => html`${j ? html`<br>` : ""}${/^\S+\/\w+$/.test(t) ? html`${t.slice(0, t.lastIndexOf("/"))}<wbr>${t.slice(t.lastIndexOf("/"))}` : t}`)}</p>${held ? html`<p class="failed">${icon("warn")}<span lang="en">${held}</span></p>` : ""}
         ${offered.length ? html`<div class="wb${rows ? " rows" : ""}">${shut
           ? html`<button data-a="rows" data-v="${String(m.seq) + String(i)}">${p.interactive.action.button}</button>`
           : offered.map(([id, title, more]) => html`<button data-a="reply" data-v="${JSON.stringify([id, title])}"${phone.busy ? html` disabled` : ""}>${title}${more ? html`<span>${more}</span>` : ""}</button>`)}</div>` : ""}</div>`;

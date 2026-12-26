@@ -283,6 +283,8 @@ td{white-space:nowrap}
 .lanes li{background:var(--c-field);border-radius:var(--r-block);padding:12px 14px}
 .facts{display:grid;grid-template-columns:1fr 1fr;gap:24px 32px}
 .facts h3{font-size:var(--fs-lead)}
+.body a{color:inherit;text-underline-offset:3px}
+.onward a{display:flex;width:fit-content;align-items:center;min-height:44px}
 @media (min-width:56.3125em) and (max-width:77.5em){[data-open="1"] .shop{display:none}
 .win{left:16px;right:16px;bottom:16px;width:auto}
 .bar,.name,.shop,.strip{padding-inline:16px}

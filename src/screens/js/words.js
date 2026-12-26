@@ -68,6 +68,13 @@ export function view(out, v) {
   const dayOf = (start) => local(v.business.zone, start).date;
   switch (out.kind) {
     case "hello": m.text.push(fill(w.hello, { name: v.business.name })); m.buttons = beginButtons(v); break;
+    // WhatsApp's own two. The staff side and the phone read them here; the website's chat never has them.
+    case "notice": m.text.push(w.leaving.notice); break;
+    case "leave":
+      m.text.push(w.leaving.question, w.leaving.what, ...(out.items.length ? [w.leaving.canceled] : []));
+      m.cards = out.items.map((i) => card1(i));
+      m.buttons = [button("erase", out.code, w.leaving.erase, { look: "even" }), button("keep_data", "", w.leaving.keep, { look: "even" })];
+      break;
     case "services":
       m.text.push(w.servicesBody);
       m.buttons = v.business.services.filter((s) => s.id !== v.business.patchTest).map((s) => button("book", s.id, `${serviceName(v, s.id)}, ${money(v, s.price)}`));
@@ -159,6 +166,8 @@ export function tapLabel(input, v) {
     case "other": return w.other;
     case "send": return w.send;
     case "keep": return w.keep;
+    case "erase": return w.leaving.erase;
+    case "keep_data": return w.leaving.keep;
     case "mine": return w.web.mine;
     case "one": return w.appointmentsTitle;
     case "move": return w.move;

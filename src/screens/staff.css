@@ -1,0 +1,146 @@
+/* The salon's own staff page, /staff. Read after salon.css; every value is a token of DESIGN.md (test/design-tokens.test.ts). */
+#team{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr)}
+#team[data-line]{grid-template-rows:auto auto minmax(0,1fr)}
+#team>.loading{grid-row:1/-1}
+#team [data-home]:focus:not(:focus-visible){outline:none}
+.top{min-height:60px;background:var(--c-site);color:var(--c-on-site);display:flex;align-items:center;gap:8px 28px;padding:8px 24px}
+.top h1{font-size:var(--fs-title);font-stretch:84%;white-space:nowrap}
+.top :focus-visible{outline-color:var(--c-on-site)}
+.tabs{display:flex;gap:4px;margin-inline-end:auto}
+.tabs button,.me button,.me summary{border-radius:var(--r-control);font-weight:600;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.tabs [aria-pressed=true]{background:var(--c-on-site);color:var(--c-site)}
+.tabs .n{background:var(--c-on-site);color:var(--c-site)}
+.tabs [aria-pressed=true] .n{background:var(--c-site);color:var(--c-on-site)}
+.me{margin-inline-end:-14px}
+.me summary{display:none}
+.work{display:grid;grid-template-columns:272px minmax(0,1fr) minmax(0,1.25fr);min-height:0}
+.work>section{display:flex;flex-direction:column;min-height:0;padding:12px 24px 16px;border-inline-start:1px solid var(--c-line)}
+.work>.list{padding:12px 12px 16px;border:0;overflow:auto}
+.work :is(.chat,.dia,.when) h2{font-size:var(--fs-title);font-stretch:84%}
+.work.one{grid-template-columns:minmax(0,60rem)}
+.work.one>section{border:0;overflow:auto}
+.chat.all{grid-column:1/3}
+/* chats: a list by who must act */
+.list h2{font-size:var(--fs-small);font-weight:600;color:var(--c-soft);padding:14px 12px 4px}
+.list h2:first-child{padding-top:4px}
+.list li{margin-bottom:4px}
+.list button{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;text-align:start;padding:10px 12px;border-radius:var(--r-control);align-items:center;line-height:1.3}
+.list button:not([aria-current]):hover{background:var(--c-line)}
+.list b{font-size:var(--fs-lead);overflow-wrap:anywhere}
+.list time{font-size:var(--fs-small)}
+.list span{font-size:var(--fs-small);grid-column:1/-1}
+.list button:has(.n) span{grid-column:1}
+.list .last{color:var(--c-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list .n{grid-column:2;justify-self:end;font-size:var(--fs-small)}
+.list .wants button:not([aria-current]){background:var(--c-field)}
+.list [aria-current]{background:var(--c-ink);color:var(--c-ground)}
+.list [aria-current] .last{color:inherit}
+.list [aria-current] .n{background:var(--c-ground);color:var(--c-ink)}
+/* one chat */
+.talkhead{display:flex;align-items:center;gap:4px 10px;min-height:44px}
+.talkhead p{margin-inline-start:auto;text-align:end}
+.about{display:grid;gap:8px;margin-block:4px 14px}
+.panel:focus:not(:focus-visible){outline:none}
+.panel :is([data-a=scy],[data-a=scn]),.back :is([data-a=close],[data-a=ccn]){min-width:120px}
+.back>p{margin-bottom:10px;overflow-wrap:anywhere}
+.about .blk{min-height:44px;font-size:var(--fs-body);width:auto;justify-self:start}
+.about .blk span{margin:0;font-weight:700;font-stretch:84%}
+.chat .pair.st{background:none;border:1.5px solid var(--c-ink)}
+.full{width:100%}
+.chat .answer .sample{margin-top:6px;color:var(--c-soft)}
+.whose,.answer>.failed,.answer>.saved{margin-bottom:8px}
+.chat .failed,.dia .failed{padding-block:4px}
+.talk .failed{margin-bottom:10px}
+.saved{font-size:var(--fs-small);font-weight:600}
+.chat .talk{flex:1;display:flex;flex-direction:column}
+/* a line where messages scroll away under what stands above them */
+.chat :is(.about,.req)+.talk{border-top:1px solid transparent}
+.chat :is(.about,.req)+.talk[data-under]{border-color:var(--c-line)}
+/* a short chat sits by the reply box */
+.chat .talk>:first-child{margin-top:auto}
+/* but a request and the messages it is about stay together */
+.chat .req+.talk>:first-child{margin-top:0}
+.chat .say{align-items:end}
+/* four whole lines at most, then it scrolls: the room above and below is a border, so no line shows half in it */
+.chat .say textarea{flex:1;min-width:0;border:0 solid transparent;border-width:11px 0;background:none;resize:none;font-family:inherit;font-size:inherit;color:inherit;line-height:1.4;padding:0 12px;min-height:44px;max-height:calc(5.6em + 22px);field-sizing:content}
+.chat .say textarea:focus-visible{outline:none}
+.chat .say:has(textarea:focus-visible){outline:3px solid var(--c-focus);outline-offset:2px}
+.chat .say textarea::placeholder{color:var(--c-soft);opacity:1}
+.failed .link{min-height:44px;margin-inline-start:4px}
+.req h3{font-size:var(--fs-lead)}
+.chat .req,.about{flex:none}
+.stop{display:grid;gap:10px;border:2px solid var(--c-ink);border-radius:var(--r-control);padding:14px 16px;margin-bottom:10px}
+.stop .go{flex:none;justify-self:start}
+.stop h3{font-size:var(--fs-lead)}
+.none{margin:auto;text-align:center;max-width:26em;display:grid;gap:6px;color:var(--c-soft)}
+.none h2{color:var(--c-ink)}
+/* the diary on this page: every appointment opens; the one opened is outlined */
+.dia{overflow:auto}
+.dia .day{min-height:570px;margin-top:8px}
+.dia h3{margin:0;font-size:var(--fs-lead);padding:2px 0 6px;display:flex;gap:8px;align-items:center}
+.dia button.ap[aria-expanded=true]{background:var(--c-ink);color:var(--c-ground);z-index:3}
+.dia .col{container-type:inline-size}
+.dia .ap .lg{display:inline}
+@container (max-width:124px){.dia .ap .lg{display:none}}
+.dia .when{flex-wrap:nowrap}
+.dia button.ap{overflow:hidden;font-weight:400;line-height:1.2;display:flex;flex-wrap:wrap;align-content:start;gap:0 4px;padding:3px 9px 0}
+.dia .ap b{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dia button.ap.short{flex-wrap:nowrap;align-content:center;align-items:center;padding-block:0 3px}
+.dia button.ap.mine{font-weight:650;display:grid;align-content:center;line-height:1.1;padding:0 6px 1px}
+.mine>span{max-height:100%}
+.newly{display:flex;gap:0 4px}.newly b+b{flex:none}
+.dia button.ap.tiny{display:block;min-height:20px;padding:0 5px}
+.dia .ap.tiny b{line-height:1.3}
+.what{flex-basis:100%}
+.mine .what{display:block}
+.now{position:absolute;top:var(--y);inset-inline:0;border-top:2px solid var(--c-ink)}
+/* under the appointments, so it never strikes through a name */
+.dia .ap{z-index:1}
+.dia .ap.mine{z-index:2}
+.hrs .now{border:0;font-weight:700;color:var(--c-ground);background:var(--c-ink);border-radius:var(--r-block);inset-inline:auto 0;padding:1px 4px;font-size:var(--fs-micro);transform:translateY(-50%);z-index:5}
+/* the first time */
+.first{grid-row:2/-1;display:grid;place-items:center;padding:24px}
+.first>*{width:min(100%,26rem);display:grid;gap:8px}
+.first h2{font-size:var(--fs-display);font-stretch:84%;line-height:1.05;margin-bottom:6px}
+.first label{font-weight:600;margin-top:12px}
+.first input{height:52px;border:1.5px solid var(--c-ink);border-radius:var(--r-control);background:var(--c-ground);padding:0 14px;font-size:var(--fs-lead)}
+.first :is(.go,.plain){min-height:52px;flex:none}
+.first .go{margin-top:8px}
+.first form>.soft{margin-top:14px}
+.first .soft .link{min-height:44px}
+.first .soft,.soft{color:var(--c-soft);font-size:var(--fs-small)}
+.bad{font-weight:600;display:flex;gap:8px;align-items:center}
+.line .link{margin-inline-start:4px}
+.acts{flex:none}
+.on{font-size:var(--fs-lead);padding:18px 0 8px}
+.menu1{display:none}
+.line{background:var(--c-field);display:flex;align-items:center;gap:10px;padding:8px 24px;min-height:44px;font-weight:600}
+.backto{display:none}
+.work>section:first-child{border:0}
+@media (max-width:77.5em){.work{grid-template-columns:272px minmax(0,1fr)}
+.work[data-view=inbox] .dia,.work[data-view=diary] :is(.list,.chat){display:none}
+.work[data-view=diary]{grid-template-columns:minmax(0,1fr)}
+.work[data-view=diary] .dia{border:0}
+.top{padding-inline:16px;gap:8px 16px}.work>section{padding-inline:16px}.work>.list{padding-inline:4px}}
+@media (min-width:77.5625em){.tabs .small{display:none!important}}
+@media (max-width:77.5em){.tabs .wide{display:none!important}}
+@media (max-width:56.25em){.top{flex-wrap:wrap;padding:6px 16px 8px}
+.top h1{margin-inline-end:auto;font-size:var(--fs-lead)}
+.tabs{order:3;width:100%;margin:0}.tabs button{flex:1;justify-content:center;padding:0 8px}
+.me{margin-inline-end:-14px;position:relative}
+.me summary{display:inline-flex;min-height:44px;padding:0 14px;list-style:none}
+.me>div{display:grid;position:absolute;inset-inline-end:14px;top:48px;z-index:20;min-width:240px;background:var(--c-ground);color:var(--c-ink);border:2px solid var(--c-ink);border-radius:var(--r-window);padding:6px}
+.me>div p{padding:8px 14px 10px;border-bottom:1px solid var(--c-line);margin-bottom:4px}
+.work{grid-template-columns:minmax(0,1fr)}
+.work>section{border:0}
+.work[data-view=inbox]:not([data-in]) .chat,.work[data-view=inbox][data-in] .list{display:none}
+.work>.list{padding:8px 4px 16px}
+.backto{display:grid;flex:none;margin-inline-start:-12px}
+.talkhead p{font-size:var(--fs-small)}
+.dia .day{min-height:810px}.dia h3{font-size:var(--fs-small);gap:5px}
+.chat.all{grid-column:auto}
+.bar1{display:none}.menu1{display:inline}
+.dia button.ap{padding:4px 8px 0}.dia button.ap.mine{padding:0 6px 1px}.dia .ap.mine:not(.tiny) .newly{flex-wrap:wrap}.dia button.ap.short{flex-wrap:wrap}
+.line{padding-inline:16px}
+.first{place-items:start stretch;padding:32px 16px}}
+@media (min-width:56.3125em){.me>div{display:flex;align-items:center;gap:4px}.me>div>p{display:none}}

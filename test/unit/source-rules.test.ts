@@ -14,7 +14,11 @@ describe("the source", () => {
     for (const f of using(/\bdecide\s*\(|import[^;]*\bdecide\b/)) expect(f === "shared/approvals.ts" || f.startsWith("channels/"), f).toBe(true);
   });
   it("moves a change's state only in the approvals module", () => expect(using(/UPDATE changes\b/i)).toEqual(["shared/approvals.ts"]));
-  it("deletes only when a desk has closed", () => expect(using(/DELETE FROM/i).filter((f) => f !== "desks.ts")).toEqual([]));
+  it("lets one customer's rows go in one place only, asked for by the customer's own chat", () => {
+    expect(using(/\bleaving\b (\(|WHERE)|(INTO|FROM) leaving\b/)).toEqual(["desks.ts"]);
+    expect(using(/\berase\s*\(|import[^;]*\berase\b/)).toEqual(["desks.ts", "wa/leaving.ts"]);
+  });
+  it("deletes only when a desk has closed, or a customer asked", () => expect(using(/DELETE FROM/i).filter((f) => f !== "desks.ts")).toEqual([]));
   it("holds no key, token or secret", () => expect(using(/sk-[a-z0-9]{8}|Bearer [A-Za-z0-9]{12}|-----BEGIN/)).toEqual([]));
 });
 

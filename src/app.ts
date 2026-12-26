@@ -1,17 +1,17 @@
 // Every request: WhatsApp's webhook, the website's API, and the headers every answer carries (SPEC 3, 4.6, 4.7).
 import { businessDesk } from "./desks.ts";
 import type { App } from "./context.ts";
-import { dayUtc, metered } from "./shared/limits.ts";
+import { coded, dayUtc, metered } from "./shared/limits.ts";
 import { parseWebhook, signatureOk } from "./wa/incoming.ts";
 import { inbound } from "./wa/inbound.ts";
 import { statuses as delivered } from "./wa/send.ts";
-import { api, json, whoIs } from "./web/api.ts";
+import { api, json, staffApi, whoIs } from "./web/api.ts";
 
 export type { App };
 /** Every file a browser may ask for; anything else is not found. */
-const PAGES: Record<string, string> = { "/": "/index.html", "/widget": "/widget.html" };
+const PAGES: Record<string, string> = { "/": "/index.html", "/widget": "/widget.html", "/staff": "/staff.html", "/staff/": "/staff.html", "/privacy": "/privacy.html", "/privacy/": "/privacy.html" };
 const FONTS = ["alexandria-arabic", "alexandria-latin", "alexandria-latin-ext", "anek-devanagari-devanagari", "anek-devanagari-latin", "anek-devanagari-latin-ext", "anek-latin-latin", "anek-latin-latin-ext", "anek-tamil-latin", "anek-tamil-latin-ext", "anek-tamil-tamil"].map((n) => `/fonts/${n}.woff2`);
-const FILES = new Set([...FONTS, "/fonts/OFL.txt", "/salon.css", "/embed.js", "/theme.js", ...["api", "chat", "dom", "main", "pages", "phone", "scores", "staff", "widget", "words"].map((n) => `/js/${n}.js`)]);
+const FILES = new Set([...FONTS, "/fonts/OFL.txt", "/salon.css", "/staff.css", "/privacy.css", "/embed.js", "/theme.js", ...["api", "chat", "desk", "dom", "main", "pages", "phone", "scores", "staff", "team", "widget", "words"].map((n) => `/js/${n}.js`)]);
 const BOT = "https://challenges.cloudflare.com";
 const MAX_WEBHOOK = 3 * 1024 * 1024; // Meta says a delivery can be up to 3 MB
 
@@ -36,9 +36,10 @@ async function webhook(request: Request, app: App): Promise<Response> {
   // not yet handled is done, and the answer asks Meta to send the delivery again for the rest: it retries anything but a 200, for 7 days.
   let todo = messages;
   if (messages.length > 1) {
-    const { results } = await app.db.prepare("SELECT id FROM wa_seen WHERE desk = ?1 AND id IN (SELECT value FROM json_each(?2))").bind(desk, JSON.stringify(messages.map((m) => m.id))).all<{ id: string }>();
+    const codes = await Promise.all(messages.map((m) => coded(m.id, app.cfg.visitorSecret)));
+    const { results } = await app.db.prepare("SELECT id FROM wa_seen WHERE desk = ?1 AND id IN (SELECT value FROM json_each(?2))").bind(desk, JSON.stringify(codes)).all<{ id: string }>();
     const seen = new Set(results.map((r) => r.id));
-    todo = messages.filter((m) => !seen.has(m.id));
+    todo = messages.filter((_, i) => !seen.has(codes[i]!));
   }
   // Answered at once; the model is called after (Meta asks for a fast answer and repeats what it thinks was lost).
   app.waitUntil((async () => {
@@ -63,7 +64,13 @@ export async function handle(request: Request, app: App): Promise<Response> {
     }
     res = new Response(res.body, res);
     res.headers.append("server-timing", `db;desc="${m.queries()} queries"`);
-  } else if (["GET", "HEAD"].includes(request.method) && (Object.hasOwn(PAGES, pathname) || FILES.has(pathname))) {
+  } else if (pathname.startsWith("/staff/api/")) {
+    const m = metered(app.db);
+    res = await staffApi(request, { ...app, db: m.db });
+    res = new Response(res.body, res);
+    res.headers.append("server-timing", `db;desc="${m.queries()} queries"`);
+  } else if (pathname.startsWith("/staff") && PAGES[pathname] && !app.cfg.signIn) res = json({ error: "There is nothing here." }, 404); // the salon's own page comes with its sign-in
+  else if (["GET", "HEAD"].includes(request.method) && (Object.hasOwn(PAGES, pathname) || FILES.has(pathname))) {
     const file = await app.assets.fetch(new Request(new URL(PAGES[pathname] ?? pathname, request.url)));
     res = file.ok ? new Response(file.body, file) : new Response("There is nothing here.", { status: 404 });
   } else res = json({ error: "There is nothing here." }, 404);

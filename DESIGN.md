@@ -222,7 +222,7 @@ One movement in the product: at Confirm the booking slides from the chat's side 
 - **Start again** is an arrow with its words. From 901 to 1240 px only the arrow fits; up to 900 px it sits in the page menu, in words. It asks nothing first: the data is made up.
 - **Double-click.** In a chat, the second press of a double-click never answers the next question, wherever the first press was. Day buttons are free of this, since they only show times.
 - **High contrast (Windows).** Fills disappear there, so the one you are on and every filled button get an outline.
-- **Room inside (a strict rule since 2026-12-23).** Words, icons and arrows never crowd the edge of their box. `e2e/room.ts` measures it on the screenshot in every state, width and theme; the least room for each kind of control is listed in `e2e/look.spec.ts`.
+- **Room inside (a strict rule since 2026-12-23).** Words, icons and arrows never crowd the edge of their box. `e2e/room.ts` measures it on the screenshot in every state, width and theme; the least room for each kind of control is listed in `e2e/measure.ts`.
 - **Dropdown.** Never the browser's own arrow. Ours has 12 px or more to its right, like the words to their left (`dropdown()` in `src/screens/js/dom.js`).
 - **Hover and press.** Quiet buttons get a `line` fill, then `soft` when pressed. Coloured blocks get a 2 px ring, then 4 px, so their words keep their contrast. Buttons filled in `ink` fade a little. Links get a thicker underline.
 - **Pop-up message.** On the staff side, at the right of the line under the headings; at the foot when that would cover a button, and on the customer's side. It appears once the screen behind it shows the change.
@@ -244,6 +244,26 @@ One movement in the product: at Confirm the booking slides from the chat's side 
 - **Activity.** One line per step, newest first: time, who, what, which chat.
 - **Test report, How it works.** The same two halves as the demo: the main point on the deep red, the details on white. No tick, colour or bar marks a result; the figures do. Before a test has run it says "Not run yet", never a zero. Each miss is the customer's own words in bold, their meaning in `soft`, then what should have happened and why it did not; every line starts at the left, Arabic too. Score tables keep 16 px or more between the words of two columns, and a score never breaks onto a second line; with very large text on a phone the row names split instead.
 - **Waiting, failed, paused.** An icon and one sentence; a failed message has "Try again" under it, and the paused line says in how many hours typing is back and sits over the message box while the buttons keep working.
+
+- **Privacy, `/privacy`.** The same two halves as How it works: what matters most on the deep red, the details on white. What is kept stands in three columns (what, why, how long), stacked up to 900 px. Its top line has only "Open the demo", so it reads the same for someone who comes from WhatsApp.
+- **Deleting data on the phone.** The question names every appointment that goes. "Delete it all" and "Keep my data" look the same. Afterwards the phone still shows the chat, as a real one does, with no button left in it.
+
+**The salon's own staff page, `/staff`** (its styles are in `src/screens/staff.css`, on top of the demo's):
+
+- **Three columns above 1240 px:** chats (272 px), the open chat, the diary. From 901 to 1240 px the diary is its own screen; up to 900 px one thing at a time, with an arrow back to the list.
+- **Top line in deep red,** as on the salon's own site: its name, the screens with the number waiting, then who you are, light or dark, and Sign out in words. On a phone the last three sit in a menu under your name.
+- **Chats by who must act:** Waiting for staff, With staff, With the assistant, Closed. A waiting chat has a `field` fill; the open one is filled in `ink`. Under the name is why it waits or who has it, else the last words.
+- **An appointment in the chat** is a block in its stylist's colour. Pressed, it opens in the diary.
+- **What just happened is said where it happened,** in the chat or over the day, in one sentence with no pop-up. A failure has the warning icon and stays until the next press.
+- **Out of reach, signed out.** One line under the top line, with the time things were last read. Signed out in an open chat, the box over the reply says so and holds the one filled button; what was typed stays in sight.
+- **The time now** is a line across the free part of the day and its time in the hours' column. It never crosses an appointment's words.
+- **A long name in the diary** ends in "..."; it is whole when the appointment is opened. "new" after a name is never cut.
+- **Staff replies are outlined in `ink`,** not filled: more than one person answers here, and a stylist's colour means their column.
+- **Canceling takes two presses:** "Cancel appointment", then "Yes, cancel" or "Keep it" of one width, with who will be told, or that nobody will. The keyboard starts on "Keep it".
+- **Closing a chat takes two presses** in the same way: "Close", then "Yes, close" or "Keep it open", under a line that says if the customer is told. The two take the place of "Return to assistant" and "Close", and the keyboard starts on "Keep it open".
+- **The reply box** grows from one line to four, then scrolls. Enter sends, Shift and Enter starts a line; on a touch screen Enter starts a line and the arrow sends. A short chat sits at the bottom, by the box, but under a request it stays by the request. As the box grows, the last message stays in sight.
+- **After every press the keyboard stays near:** on the same button, or on the heading of the side that changed.
+- **A 20-minute appointment on a phone** is about 29 px high, less than the 44 px of every other button, so that a day stays in proportion. The same appointment opens from its chat by a full-size button.
 
 ## Do's and Don'ts
 

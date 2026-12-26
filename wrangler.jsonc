@@ -70,6 +70,9 @@
         "BOT_CHECK": "turnstile",
         // Public: it names the bot check on the page. Its secret half is set with `wrangler secret put`.
         "TURNSTILE_SITEKEY": "0x4AAAAAAG_9ou5TNIX9bT3f",
+        // Staff sign in at /staff through Cloudflare Access: the team's address and this application's tag there. Neither is a secret. Without both there is no staff page.
+        "ACCESS_TEAM_DOMAIN": "",
+        "ACCESS_AUD": "",
         "ALLOWED_SITES": "",
         "DEMO_DAILY_NEURONS": "1500",
         "CHECK_RESERVE_NEURONS": "200",

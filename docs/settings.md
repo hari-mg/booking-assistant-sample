@@ -2,7 +2,7 @@
 
 Sample project, made-up data. This guide is for the engineer who changes the salon into another business, or changes the AI model or a limit.
 
-**In short:** services, prices, staff, hours, rules and pages sit in one folder, and the booking code doesn't change with them. Some of the demo's words are still written for a salon elsewhere; they are listed below. For what isn't built, such as a staff sign-in, see [the README](../README.md#what-a-real-business-still-needs).
+**In short:** services, prices, staff, hours, rules and pages sit in one folder, and the booking code doesn't change with them. Some of the demo's words are still written for a salon elsewhere; they are listed below. For what isn't built, such as alerts to staff, see [the README](../README.md#what-a-real-business-still-needs).
 
 ## A new business
 
@@ -111,9 +111,10 @@ If a limit is missing, the app stops and names it. Limits for WhatsApp are in [i
 | --- | --- |
 | `SITE` | The app's own address, with no path |
 | `STAFF_PAGES` | `demo` opens the staff screens on each visitor's own copy. Anything else refuses them |
+| `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD` | Staff sign-in for a connected WhatsApp number. Without both, the staff page doesn't exist. See [Let your staff in](whatsapp.md#let-your-staff-in) |
 | `BOT_CHECK` | `turnstile` or `off`. Turnstile also needs `TURNSTILE_SITEKEY`, and `TURNSTILE_SECRET` as a secret |
 | `ALLOWED_SITES` | Sites that may show the chat. See [Put the chat on a website](embed.md) |
-| `VISITOR_SECRET` (a secret) | Any long random text. Internet addresses are scrambled with it before they are counted |
+| `VISITOR_SECRET` (a secret) | Any long random text. Internet addresses and WhatsApp ids are turned into codes with it before they are counted. If you change it, the day's counts start again |
 | `CHECK_KEY` (a secret) | Opens the door for the daily check, `scripts/daily-check.mjs`. Without it, that door stays shut |
 
 ## Put it on your own Cloudflare account

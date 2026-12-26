@@ -5,25 +5,26 @@ import { bookingFrom, contextOf, diaryOf, readyMade } from "../booking/diary.ts"
 import { eachFreeTime } from "../booking/rules.ts";
 import { addDays, realDate, toLocal } from "../booking/time.ts";
 import { closeChat, giveBack, answerRequest, reply, staffChange, takeOver } from "../chat/desk.ts";
-import { openChat, receive, SHARED } from "../chat/engine.ts";
+import { deliver, openChat, receive, SHARED, type Deps } from "../chat/engine.ts";
 import { chatOf, openChatOf } from "../chat/store.ts";
 import { ACTIONS, LANGUAGES, type Input } from "../chat/types.ts";
 import { deps, type App, type By } from "../context.ts";
-import { closeDesk, deskOf, openDesk, sweep, tidy, touch, type Desk, forget } from "../desks.ts";
+import { businessDesk, closeDesk, deskOf, openDesk, sweep, tidy, touch, type Desk, forget } from "../desks.ts";
 import { remind } from "../reminders.ts";
 import { dayUtc, fingerprint, lineOf, take, visitorKey } from "../shared/limits.ts";
 import { readLog } from "../shared/log.ts";
 import { tidy as visible } from "../shared/tools.ts";
 import { parseWebhook, signatureOk } from "../wa/incoming.ts";
 import { inbound } from "../wa/inbound.ts";
+import type { Payload } from "../wa/render.ts";
 import { flush, WINDOW } from "../wa/send.ts";
 import { LANGUAGE_NAMES, phrasesFor, SETS } from "../words/phrases.ts";
+import { json, Say } from "./say.ts";
+import { nameOf, setName, signedIn } from "./sign-in.ts";
 import { seededActivity, seededChat, seededInbox, seedStatements, storedChat } from "./seed.ts";
 import { activity, chatState, DEMO_CUSTOMER, diary, inbox, moveTimes, phoneState, staffChat } from "./views.ts";
 
-/** An answer the page shows as it is. */
-class Say extends Error { status: number; constructor(status: number, message: string) { super(message); this.status = status; } }
-export const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
+export { json };
 
 const MAX_BODY = 16_384;
 // `id`: the browser's own name for one message, so that sending it again while the first try is still being answered does nothing.
@@ -108,12 +109,24 @@ export async function whoIs(request: Request, app: App): Promise<By> {
   return { visitor: await visitorKey(ip, request.headers.get("user-agent") ?? "", day, app.cfg.visitorSecret), address: `a:${await visitorKey(ip, "", day, app.cfg.visitorSecret)}` };
 }
 
+/** Only reads and our own pages' presses get further. */
+function ours(request: Request, site: string): boolean {
+  const post = request.method === "POST";
+  if (!post && request.method !== "GET") throw new Say(405, "There is nothing here.");
+  if (post && (request.headers.get("origin") !== site || !["same-origin", null].includes(request.headers.get("sec-fetch-site")))) throw new Say(403, "Refused: the request came from another site.");
+  return post;
+}
+/** What went wrong, as the page shows it. */
+function told(path: string, e: unknown): Response {
+  if (e instanceof Say) return json({ error: e.message }, e.status);
+  console.error(path, e);
+  return json({ error: "The server couldn't finish that. Nothing is booked without your yes. Reload to see where things stand." }, 500);
+}
+
 export async function api(request: Request, app: App): Promise<Response> {
   const url = new URL(request.url), path = url.pathname.slice(5), { db, cfg, now } = app;
-  const post = request.method === "POST";
   try {
-    if (!post && request.method !== "GET") throw new Say(405, "There is nothing here.");
-    if (post && (request.headers.get("origin") !== cfg.site || !["same-origin", null].includes(request.headers.get("sec-fetch-site")))) throw new Say(403, "Refused: the request came from another site.");
+    const post = ours(request, cfg.site);
     const token = /^Bearer\s+([A-Za-z0-9_-]{20,100})$/.exec(request.headers.get("authorization") ?? "")?.[1] ?? "";
     const desk = await deskOf(db, token, now), ip = request.headers.get("cf-connecting-ip") ?? "";
     const by = await whoIs(request, app), { visitor } = by, d = deps(app, by);
@@ -187,7 +200,9 @@ export async function api(request: Request, app: App): Promise<Response> {
         const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(demoSecret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
         const mac = [...new Uint8Array(await crypto.subtle.sign("HMAC", key, raw))].map((x) => x.toString(16).padStart(2, "0")).join("");
         if (!(await signatureOk(demoSecret, raw, `sha256=${mac}`))) throw new Error("the phone view's own signature failed");
-        try { for (const m of parseWebhook(JSON.parse(new TextDecoder().decode(raw)), "demo").messages) await inbound(app, desk.id, m, by); } catch (e) { await forget(db, desk.id, `web:${sent.id}`); throw e; }
+        let left: Payload[] | undefined; // the last message after a deletion is not kept, so it travels with this answer
+        try { for (const m of parseWebhook(JSON.parse(new TextDecoder().decode(raw)), "demo").messages) left = await inbound(app, desk.id, m, by); } catch (e) { await forget(db, desk.id, `web:${sent.id}`); throw e; }
+        if (left) return json({ ...(await phoneState(app, desk.id, customer, after)), left });
       }
       return json(await phoneState(app, desk.id, customer, after));
     }
@@ -199,21 +214,48 @@ export async function api(request: Request, app: App): Promise<Response> {
       if (!b || !mine || b.status !== "booked") throw new Say(404, "There is no such appointment.");
       return calendar(app, b);
     }
-    if (path.startsWith("staff/")) return await staff(app, desk, by, path.slice(6), url, post, body);
+    if (path.startsWith("staff/")) {
+      // Open only when the demo's switch says so, and then only on the visitor's own desk (SPEC 8).
+      if (!cfg.staffOpen) throw new Say(403, "The staff pages are not open here.");
+      return await staff(app, desk.id, d, path.slice(6), url, post, body, false);
+    }
     throw new Say(404, "There is nothing here.");
-  } catch (e) {
-    if (e instanceof Say) return json({ error: e.message }, e.status);
-    console.error(path, e);
-    return json({ error: "The server couldn't finish that. Nothing is booked without your yes. Reload to see where things stand." }, 500);
-  }
+  } catch (e) { return told(path, e); }
 }
 
-/** The staff view (SPEC 4.5). Open only when the demo's switch says so, and then only on the visitor's own desk (SPEC 8). */
-async function staff(app: App, desk: Desk, by: By, path: string, url: URL, post: boolean, body: unknown): Promise<Response> {
-  const { db, cfg, now } = app, d = deps(app, by), id = desk.id;
-  if (!cfg.staffOpen) throw new Say(403, "The staff pages need a sign-in, which is not set up here.");
+/** The salon's own staff, signed in (SPEC 4.11): the connected number's chats and diary, never a visitor's. */
+export async function staffApi(request: Request, app: App): Promise<Response> {
+  const url = new URL(request.url), path = url.pathname.slice("/staff/api/".length), { db, cfg, now } = app;
+  try {
+    if (!cfg.signIn) throw new Say(404, "There is nothing here.");
+    const email = await signedIn(request, app);
+    if (!email) throw new Say(401, "You're signed out. Sign in again.");
+    const post = ours(request, cfg.site), body = post ? await bodyOf(request) : {};
+    // A page left open from before someone else signed in would press, and write, under their name.
+    if (post && (request.headers.get("x-staff") ?? encodeURIComponent(email)) !== encodeURIComponent(email)) throw new Say(409, "Someone else has signed in here. Reload the page.");
+    const id = await businessDesk(db, cfg.wa.desk, now), name = await nameOf(db, id, email);
+    if (!post && path === "me") return json({ email, name });
+    if (post && path === "name") {
+      const wanted = read(z.object({ name: Typed.pipe(z.string().trim().min(1).max(40)) }), body).name.replace(/\s+/g, " ");
+      await setName(db, id, email, wanted, now);
+      return json({ email, name: wanted });
+    }
+    // What the page looks at every few seconds. `mark` moves with anything the rest of the page shows, so only then is the rest read again.
+    if (!post && path === "inbox") {
+      const m = await db.prepare("SELECT (SELECT COALESCE(MAX(seq), 0) FROM log WHERE desk = ?1) AS log, (SELECT COUNT(*) FROM wa_seen WHERE desk = ?1 AND id >= 'failed:' AND id < 'failed;') + (SELECT COUNT(*) FROM wa_sent WHERE desk = ?1 AND status IN ('failed', 'unknown', 'outside_window')) AS lost").bind(id).first<{ log: number; lost: number }>();
+      return json({ ...(await inbox(app, id, true)), me: { email, name }, mark: `${m!.log}.${m!.lost}` });
+    }
+    if (post && !name) throw new Say(409, "Add your name first.");
+    const all = deps(app); // no visitor and no address: the demo's shares don't apply to the salon's own staff
+    return await staff(app, id, { ...all, limits: { ...all.limits, translations: cfg.wa.perDay }, staff: name }, path, url, post, body, true);
+  } catch (e) { return told(path, e); }
+}
+
+/** The staff view (SPEC 4.5) of one desk. `real`: the salon's own, where nothing is done to make a demo. */
+async function staff(app: App, id: string, d: Deps, path: string, url: URL, post: boolean, body: unknown, real: boolean): Promise<Response> {
+  const { db, now } = app;
   if (!post) {
-    if (path === "inbox") return json(await inbox(app, id));
+    if (path === "inbox") return json(await inbox(app, id, real));
     if (path === "log") return json({ rows: await readLog(db, id, 500) });
     if (path === "activity") return json(await activity(app, id));
     if (path === "times") { const t = await moveTimes(app, id, url.searchParams.get("ref") ?? ""); if (!t) throw new Say(404, "There is no such appointment."); return json(t); }
@@ -221,15 +263,19 @@ async function staff(app: App, desk: Desk, by: By, path: string, url: URL, post:
     if (path === "diary") {
       const date = url.searchParams.get("date") || toLocal(app.business.zone, now).date;
       if (!realDate(date)) throw new Say(400, "That date doesn't exist.");
-      return json(await diary(app, id, date));
+      return json(await diary(app, id, date, real));
     }
     throw new Say(404, "There is nothing here.");
   }
-  const done = async (value: object) => { await flush(app, id); return json(value); };
+  // What was pressed is saved by now. What couldn't go to a customer in this request goes in the next: the page asks for it (`more`).
+  const done = async (value: object) => {
+    try { await flush(app, id); } catch (e) { console.error("messages still to go", String(e).slice(0, 200)); return json({ ...value, more: true }); }
+    return json(value);
+  };
   switch (path) {
     case "take": case "return": case "close": {
       const chat = storedChat(id, read(z.object({ chat: Id }), body).chat), press = { take: takeOver, return: giveBack, close: closeChat }[path];
-      if (!(await press(d, { desk: id, chat }, now))) throw new Say(409, path === "take" ? "Someone already has this chat, or it is closed." : "This chat has already moved on. Reload to see it.");
+      if (!(await press(d, { desk: id, chat }, now))) throw new Say(409, path === "take" ? ((c) => (c?.status === "staff" && c.takenBy ? `${c.takenBy} already has this chat.` : "Someone already has this chat, or it is closed."))(await chatOf(db, id, chat)) : "This chat has already moved on. Reload to see it.");
       return done({ ok: true });
     }
     case "seen": {
@@ -238,7 +284,7 @@ async function staff(app: App, desk: Desk, by: By, path: string, url: URL, post:
       return json({ ok: true });
     }
     case "reply": {
-      const r = read(z.object({ chat: Id, text: Typed.pipe(z.string().trim().min(1).max(1000)), anyway: z.string().min(1).max(2000).optional() }), body);
+      const r = read(z.object({ chat: Id, text: Typed.pipe(z.string().trim().min(1).max(1000)), anyway: z.string().min(1).max(2000).optional(), id: Once }), body);
       r.chat = storedChat(id, r.chat);
       const chat = await chatOf(db, id, r.chat);
       if (!chat) throw new Say(404, "There is no such chat.");
@@ -246,8 +292,18 @@ async function staff(app: App, desk: Desk, by: By, path: string, url: URL, post:
         const c = await db.prepare("SELECT last_inbound AS heard FROM customers WHERE desk = ? AND id = ?").bind(id, chat.customer).first<{ heard: number }>();
         if (!c || now - c.heard >= WINDOW) return json({ sent: false, warning: "outside_window" });
       }
-      const out = await reply(d, { desk: id, ...r }, now);
-      return out.sent ? done(out) : json(out);
+      // The page names each reply, so one sent again because no answer came back goes once.
+      const seen = r.id && `reply:${r.chat}:${r.id}`;
+      if (seen && !(await db.prepare("INSERT OR IGNORE INTO wa_seen (desk, id, at) VALUES (?, ?, ?)").bind(id, seen, now).run()).meta.changes) {
+        if (await db.prepare("SELECT 1 FROM messages WHERE desk = ? AND chat = ? AND json_extract(body, '$.id') = ?").bind(id, r.chat, r.id).first()) return done({ sent: true });
+        // One that stopped before the reply was kept would hold this one back for good.
+        if (!(await db.prepare("UPDATE wa_seen SET at = ?3 WHERE desk = ?1 AND id = ?2 AND at <= ?3 - 120").bind(id, seen, now).run()).meta.changes) throw new Say(409, "Your first try is still on its way. Look here again in a moment.");
+      }
+      const free = async () => { if (seen) await forget(db, id, seen); }; // not sent: it may be tried again
+      const out = await reply(d, { desk: id, ...r }, now).catch(async (e) => { await free(); throw e; });
+      if (out.sent) return done(out);
+      await free();
+      return json(out);
     }
     case "answer": {
       const r = read(z.object({ change: Id, agree: z.boolean() }), body);
@@ -255,9 +311,12 @@ async function staff(app: App, desk: Desk, by: By, path: string, url: URL, post:
     }
     case "change": {
       const r = read(z.object({ tool: Id, args: z.record(z.string(), z.unknown()) }), body);
+      if (real && r.tool === "take_time") throw new Say(400, "The request couldn't be read."); // the demo's made-up other customer
       return done(await staffChange(d, { desk: id, tool: r.tool, args: r.args }, now));
     }
+    case "deliver": await deliver(d, id, now); return done({ ok: true });
     case "reminders": {
+      if (real) return json({ sent: await remind(app, id, {}) }); // only those due, each once
       if (!(await take(db, { period: dayUtc(now), who: id, what: "reminders", amount: 1, max: 10 }))) throw new Say(429, "Reminders were sent many times today already.");
       return json({ sent: await remind(app, id, { all: true }) });
     }

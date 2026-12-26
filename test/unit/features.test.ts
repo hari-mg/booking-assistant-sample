@@ -27,7 +27,7 @@ describe("docs/features.json", () => {
     }
   });
   it.each(features.map((f) => [f.id, f] as const))("%s says so when the demo doesn't have it", (_id, f) => {
-    if (f.in_demo) expect(f.not_in_demo).toBeUndefined(); else expect(f.not_in_demo ?? "").toMatch(/^Not in this demo: .+ In a real deployment, .+/);
+    if (f.in_demo) expect(f.not_in_demo).toBeUndefined(); else expect(f.not_in_demo ?? "").toMatch(f.id === "whatsapp" ? /^In the demo, the phone is a stand-in\. On Meta's test number, .+ Your own number needs .+/ : /^Not in this demo: .+ In a real deployment, .+/);
   });
 });
 

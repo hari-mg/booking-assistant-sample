@@ -11,19 +11,33 @@ export const desk = {
 /** `message` is the server's own sentence, when there is one. No `status` means the request never got an answer. */
 export class Problem extends Error { constructor(message, status) { super(message); this.status = status; } }
 
-export async function call(path, body) {
-  const key = desk.get();
+async function send(url, body, headers, signal) {
   let res;
   try {
-    res = await fetch(`/api/${path}`, {
-      method: body === undefined ? "GET" : "POST",
-      headers: { ...(body === undefined ? {} : { "content-type": "application/json" }), ...(key ? { authorization: `Bearer ${key}` } : {}) },
+    res = await fetch(url, {
+      method: body === undefined ? "GET" : "POST", redirect: "manual", signal,
+      headers: { ...(body === undefined ? {} : { "content-type": "application/json" }), ...headers },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch { throw new Problem("", 0); }
-  if (res.status === 410 && desk.get() === key) desk.clear(); // the demo was cleared: the next press opens a new one
+  return res;
+}
+async function answerOf(res) {
   if (!res.ok) throw new Problem((await res.json().catch(() => ({}))).error ?? "", res.status);
   return (res.headers.get("content-type") ?? "").includes("json") ? res.json() : res.blob();
+}
+
+export async function call(path, body) {
+  const key = desk.get(), res = await send(`/api/${path}`, body, key ? { authorization: `Bearer ${key}` } : {});
+  if (res.status === 410 && desk.get() === key) desk.clear(); // the demo was cleared: the next press opens a new one
+  return answerOf(res);
+}
+/** The salon's own staff page. The header asks the sign-in in front of it for a plain 401 instead of its own page; a redirect there means the same. */
+export async function staffCall(path, body) {
+  // No answer in 30 seconds counts as none, so the page never waits without end. A press also says whose page this is: someone else may have signed in since.
+  const res = await send(`/staff/api/${path}`, body, { "x-requested-with": "XMLHttpRequest", ...(body && staffCall.email ? { "x-staff": encodeURIComponent(staffCall.email) } : {}) }, AbortSignal.timeout(30_000));
+  if (res.type === "opaqueredirect") throw new Problem("", 401);
+  return answerOf(res);
 }
 
 /** The bot check's token, when the server asks for one (SPEC 4.7). */

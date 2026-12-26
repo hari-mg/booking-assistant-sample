@@ -15,7 +15,7 @@ const voice = (set: (typeof SETS)[number]) => ({ set, words: phrasesFor(set), na
 const item = { ref: "KX47Q2MD", service: "haircut", staff: osterlea.staff[0]!.id, start: at };
 const slot = { staff: item.staff, start: at };
 const OUTS: Out[] = [
-  { kind: "hello" }, { kind: "services" }, { kind: "ask" }, { kind: "pick_language" },
+  { kind: "notice" }, { kind: "leave", code: "c", items: [] }, { kind: "leave", code: "c", items: [item] }, { kind: "hello" }, { kind: "services" }, { kind: "ask" }, { kind: "pick_language" },
   { kind: "times", service: "haircut", slots: [slot] }, { kind: "times", service: "haircut", slots: [slot], note: "taken", moving: "KX47Q2MD" },
   { kind: "days", service: "haircut", date: "2027-01-15", slots: [slot], free: ["2027-01-15", "2027-01-16"] },
   { kind: "card", changeId: "c1", late: false, items: [item] }, { kind: "card", changeId: null, late: true, items: [item] },
